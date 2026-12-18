@@ -1,0 +1,2798 @@
+# Model index of this branch: task -> model -> chip -> package directories, with per-file SHA256.
+# Used by tools/zoo.py (list / verify / smoke / bench / chain).
+schema_version: 1
+repo: sesamex-nx3-nx5-smolvla
+platform_group: nx3-nx5
+branch: bstnnx-8.3.1
+bstnnx:
+  version: 8.3.1
+  comp_version: 8.3.1-de1720ad
+runtime:
+  a1000:
+    libbsnnrt: 0.13.0
+    bstnpu: 0.1.5
+    pybsnn: 0.2.0+0.13.0
+    os: 2.1.0_20261117-001338_371859
+  c1200:
+    libbsnnrt: 0.13.0
+    bstnpu: 0.2.3
+    pybsnn: 0.2.0+0.13.0
+    os: V2.1.1_20261210-224245_391612
+license:
+  code: MIT
+  third_party:
+  - component: Model code and weights
+    source: huggingface/lerobot (`lerobot/smolvla_base`)
+    url: https://huggingface.co/lerobot/smolvla_base
+    license: Apache-2.0
+conversion_inputs:
+  included:
+  - path: conversion/assets/smolvla-base-expert1/smolvla-base-expert1.io.json
+    size: 163
+    sha256: 5dc3de816d53491e9fba4cafdd847056ec9ab61f37ecec19497d2c06b49e886c
+  - path: conversion/assets/smolvla-base-expert1/smolvla-base-expert1.onnx
+    size: 151287654
+    sha256: 5b531949ee94db0482570a6c7b205801e50dcb4b55c41fd6bc692fb3b5336ab0
+  - path: conversion/assets/smolvla-base-expert2/smolvla-base-expert2.io.json
+    size: 159
+    sha256: 5701ffb41c5546e618bf12bf1f63738d9fd9873d98bef078de6b46580131b418
+  - path: conversion/assets/smolvla-base-expert2/smolvla-base-expert2.onnx
+    size: 144964657
+    sha256: d00f9695c61dca45eee9ef1202374b6e522fc5f5f49f012efb87c3eb30ad4523
+  - path: conversion/assets/smolvla-base-expert3/smolvla-base-expert3.io.json
+    size: 133
+    sha256: d523e0624171edc9dea9a6962a0ad89cba4f3533605c7e5e99c4ea63c5745158
+  - path: conversion/assets/smolvla-base-expert3/smolvla-base-expert3.onnx
+    size: 96754379
+    sha256: 158536cafbdd0638a63d30d36f62cc028c674022ef25c24c69c865d4a3792224
+  - path: conversion/assets/smolvla-base-prefix1/smolvla-base-prefix1.io.json
+    size: 136
+    sha256: 551ecc14b5458a10e1b6c869f53e11f4a685f71b166f76b5d89f73c6c0ed921d
+  - path: conversion/assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx
+    size: 118901403
+    sha256: 168c8c7ff45cd8fd9b6c1e73ec0927263a3f70aace2a459e0eb2a7b7e67f5c23
+  - path: conversion/assets/smolvla-base-prefix2/smolvla-base-prefix2.io.json
+    size: 136
+    sha256: d5fad0070a5c4addd9374bbb0a30082536b3000bf1f122a30e9ccc5b0bb33055
+  - path: conversion/assets/smolvla-base-prefix2/smolvla-base-prefix2.onnx
+    size: 119721423
+    sha256: c6d5af0231497ece9bf383aa45ce40af8c8fe377c4bd29a2570870c721d29421
+  - path: conversion/assets/smolvla-base-prefix3/smolvla-base-prefix3.onnx
+    size: 118901403
+    sha256: df908feb0b6e5e94f339e5fa0911f59543d502e41be61b56e1f68a3998a0ae8b
+  - path: conversion/assets/smolvla-base-prefix4/smolvla-base-prefix4.io.json
+    size: 140
+    sha256: ac508b959b507b06f2e5bb229f7399cf9dfba8664c6865ca2d93136e502fae9c
+  - path: conversion/assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx
+    size: 119721432
+    sha256: b0bcb540242efdc204c29e31ee33fc56048c6396455d8f876582f53e4b63d929
+  - path: conversion/assets/smolvla-base-prefix5/smolvla-base-prefix5.io.json
+    size: 135
+    sha256: d9cdb9511cfdc1054553fef2fc370c91af54cb450f928a3ba19f18aad19c6972
+  - path: conversion/assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx
+    size: 122190158
+    sha256: 6a27f8330aafb88a8df13b9f58462818b30370ddb7c9a1623283f66b90b44a52
+  - path: conversion/assets/smolvla-base-vision1/smolvla-base-vision1.io.json
+    size: 47
+    sha256: e7d639da2a0a310b15690b5d6eea7edda450a49786bce7d1fe8e49d4a46315c8
+  - path: conversion/assets/smolvla-base-vision1/smolvla-base-vision1.onnx
+    size: 175650925
+    sha256: c9a72e342ce8a21212ee04f47788e531659c95b0ca6a324d8e519c2368fa87db
+  - path: conversion/assets/smolvla-base-vision2/smolvla-base-vision2.io.json
+    size: 43
+    sha256: bcf8629fd105bdd4d66349bf6c1e7342e537d3087dc2a1dab0a141268726b2be
+  - path: conversion/assets/smolvla-base-vision2/smolvla-base-vision2.onnx
+    size: 217335304
+    sha256: 69c100a4cf8d77d7b4885d8042c6741fe684567839ff1873cccf4f184b252a4a
+  not_included: []
+tasks:
+  policy:
+  - smolvla-base
+models:
+  smolvla-base:
+    task: policy
+    chips:
+      a1000:
+        parts:
+        - package: smolvla-base-vision1-a1000
+          stage: vision1
+          path: model/a1000/smolvla-base-vision1-a1000
+          config: conversion/configs/a1000/smolvla-base-vision1-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-vision1-a1000/policy.md
+          model_uid: 3936362306
+          inputs:
+          - name: patches
+            shape:
+            - 1
+            - 768
+            - 32
+            - 32
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 768
+            - 32
+            - 32
+            - 1
+          n_outputs: 1
+          size: 55035340
+          files:
+            smolvla-base-vision1.ModelGraph.bin: c0c0f4092160387b5e08bd69a16bb33741eed318adb9b22ce4dbc7efcd93067c
+            smolvla-base-vision1.ModelGraph.bin.txt: 3fcd1792e9c1f64869e4724ed20b3668589656912fcfcc66591b8a46dfe24e58
+            smolvla-base-vision1.meta: 3fb8763173d94f95f727585b10524a063d539015b2be0569296a02a188fb009a
+            smolvla-base-vision1.sdag.bin: 12c3c952f2b998c27950cec6275983f4688d643769586f7b50fe315a32977232
+            weights.bin: 7517435a650df2930ab6105cdb1f088a7449756d141ebe7f61114dbbfe526548
+          board_status: supported
+        - package: smolvla-base-vision2-a1000
+          stage: vision2
+          path: model/a1000/smolvla-base-vision2-a1000
+          config: conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-vision2-a1000/policy.md
+          model_uid: 4294484686
+          inputs:
+          - name: hid
+            shape:
+            - 1
+            - 1
+            - 1024
+            - 768
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 768
+            - 1024
+            - 1
+            - 1
+          n_outputs: 1
+          size: 64693337
+          files:
+            smolvla-base-vision2.ModelGraph.bin: 0809c58a3b51ba3ef63a84cd457420955b14a77bbbd76a9287d1f2644fa453ff
+            smolvla-base-vision2.ModelGraph.bin.txt: 3b6aa64d67d08feebda12f5aec4e47ee98821ed6d1377378b9e55d028f4116bc
+            smolvla-base-vision2.meta: 8188199360537f8c2bee291c157981545ea28a673ad55682d7305d2cd9c9830c
+            smolvla-base-vision2.sdag.bin: 19ebd0435b9fba11297b377f88bc689ef14b2060c3b207290102783c01301f4b
+            weights.bin: 36d41e18e1e75653e2b347fc2e3cd0f8dc5eb6441192f87d069617d5a1257ce9
+          board_status: supported
+        - package: smolvla-base-prefix1-a1000
+          stage: prefix1
+          path: model/a1000/smolvla-base-prefix1-a1000
+          config: conversion/configs/a1000/smolvla-base-prefix1-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md
+          model_uid: 3742124312
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 30739920
+          files:
+            smolvla-base-prefix1.ModelGraph.bin: 71724f566fa9ce6ff0e4d1991ba399d7dc7a9e3d9bba23309836f963d07ab034
+            smolvla-base-prefix1.ModelGraph.bin.txt: bde6474a13164a1516433973b0af2451573e0cc1604b5bbf5214e8746f5871ff
+            smolvla-base-prefix1.meta: 630fa39e117c32e24aa91208475418cb47d7dccf9f6d95f49f5a6317b779b90e
+            smolvla-base-prefix1.sdag.bin: 0890a9fe753db7af9b6f68e58981da3e308ea36a6e8ca2b471955523dee7eb70
+            weights.bin: 86d08396b33d766ed6bbf8db396d9e35c09a9ee76ce376f900efe95ad4a0dba4
+          board_status: supported
+        - package: smolvla-base-prefix2-a1000
+          stage: prefix2
+          path: model/a1000/smolvla-base-prefix2-a1000
+          config: conversion/configs/a1000/smolvla-base-prefix2-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md
+          model_uid: 3804665862
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 30940787
+          files:
+            smolvla-base-prefix2.ModelGraph.bin: ce5163213a8fe08a573cdf2158952d80514f1ca18a294abc10ce16214cd6904c
+            smolvla-base-prefix2.ModelGraph.bin.txt: a2a49ad7cb77c6e508a782842c521df148569fa4763d4f3489aec1ce6ee6a894
+            smolvla-base-prefix2.meta: 9e2e8ecb618d849f4869290587145e0510d85cf2344de379a118956e14a3b963
+            smolvla-base-prefix2.sdag.bin: 5044e38a49b8073f1cc17b234ac44b700e011ce7c8ac4fbc804250e07738ccd8
+            weights.bin: 68e02b9c596e77437b839eaa1ed8d2194a1aa072c47999ede13b0307700ea5ce
+          board_status: supported
+        - package: smolvla-base-prefix3-a1000
+          stage: prefix3
+          path: model/a1000/smolvla-base-prefix3-a1000
+          config: conversion/configs/a1000/smolvla-base-prefix3-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md
+          model_uid: 1965862148
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 30739907
+          files:
+            smolvla-base-prefix3.ModelGraph.bin: 71724f566fa9ce6ff0e4d1991ba399d7dc7a9e3d9bba23309836f963d07ab034
+            smolvla-base-prefix3.ModelGraph.bin.txt: bde6474a13164a1516433973b0af2451573e0cc1604b5bbf5214e8746f5871ff
+            smolvla-base-prefix3.meta: df400ada7a901b7837752887daa89aa678ea2cc14df30abcf84c934ce2e8333a
+            smolvla-base-prefix3.sdag.bin: eb98fb4cde0e3d1afa7315b73b05296a8991cb8ec12cb36c6796ef88cc91ca65
+            weights.bin: ac0227a58c3d1eaeb661aab9e79547121a4c6d5a601efaff033f9e64e6caa95d
+          board_status: supported
+        - package: smolvla-base-prefix4-a1000
+          stage: prefix4
+          path: model/a1000/smolvla-base-prefix4-a1000
+          config: conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md
+          model_uid: 714584291
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 30940786
+          files:
+            smolvla-base-prefix4.ModelGraph.bin: ce5163213a8fe08a573cdf2158952d80514f1ca18a294abc10ce16214cd6904c
+            smolvla-base-prefix4.ModelGraph.bin.txt: a2a49ad7cb77c6e508a782842c521df148569fa4763d4f3489aec1ce6ee6a894
+            smolvla-base-prefix4.meta: 31019bf89ccb1ae1f1e05dec4191f2cadca1cb6650bb877e6b6759439dc1164f
+            smolvla-base-prefix4.sdag.bin: 20fe8c695a4807b01b68833083f0979f1215731713108ea671004093a37a3d62
+            weights.bin: 85ccd7b87c7ab4b3630b9029e47f024c6319445a1862a5e1346648cd5d7156e3
+          board_status: supported
+        - package: smolvla-base-prefix5-a1000
+          stage: prefix5
+          path: model/a1000/smolvla-base-prefix5-a1000
+          config: conversion/configs/a1000/smolvla-base-prefix5-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md
+          model_uid: 3345130922
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 31600544
+          files:
+            smolvla-base-prefix5.ModelGraph.bin: a4cd117b8d41522ef8ddaee8029b6f5b148d23cffbbcaf8c8d5e115cd5749dce
+            smolvla-base-prefix5.ModelGraph.bin.txt: 595ecd94632ed94355e8e1e665e0e27e6a36beda500b8b8825eba2a040269cd5
+            smolvla-base-prefix5.meta: e0a69e66a8e37aac2ae4092285fff9cb673ba32620d465fda241017df840bd3e
+            smolvla-base-prefix5.sdag.bin: 4c02d96478d4589965af86fd4b9070ee09b3ba0c55dfad11d351904e9a0349e0
+            weights.bin: 545336e069995406e4077a5e8c69cc31cd259f2104c897550184fbad2bec0150
+          board_status: supported
+        - package: smolvla-base-expert1-a1000
+          stage: expert1
+          path: model/a1000/smolvla-base-expert1-a1000
+          config: conversion/configs/a1000/smolvla-base-expert1-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-expert1-a1000/policy.md
+          model_uid: 3555160825
+          inputs:
+          - name: x_t
+            shape:
+            - 1
+            - 1
+            - 50
+            - 32
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 32
+            - 50
+            - 1
+            - 1
+          - name: temb
+            shape:
+            - 1
+            - 1
+            - 1
+            - 720
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 720
+            - 1
+            - 1
+            - 1
+          - name: cosE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: sinE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: maskS
+            shape:
+            - 1
+            - 1
+            - 150
+            - 291
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 291
+            - 150
+            - 1
+          - name: maskC
+            shape:
+            - 1
+            - 1
+            - 150
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 150
+            - 1
+          - name: kt0
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v0
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt1
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v1
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt2
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v2
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt3
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v3
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt4
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v4
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt5
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v5
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          n_outputs: 1
+          size: 39530779
+          files:
+            smolvla-base-expert1.ModelGraph.bin: 5dc48f5f39c5549f3344cec84f11cf671cf7e3d00d01055c3f993b76e8ef86a0
+            smolvla-base-expert1.ModelGraph.bin.txt: dcafa11c485a92121a418b0796fc208226f8be6bdf6283a26185a58f23e94e86
+            smolvla-base-expert1.meta: 2dd0f5479aa3c39784a0f9b5841be1bdd7d53fa7a804ce0c3a19545729da4b73
+            smolvla-base-expert1.sdag.bin: 7d5ebf4477d2ddc94d9bf9d2faaa0624352040e1849f4b586d86f29aa987ee26
+            weights.bin: f4f7ab8a84284762a22261826da9a078e8ccc8a0cb73434b38c8fc373c6c28a2
+          board_status: supported
+        - package: smolvla-base-expert2-a1000
+          stage: expert2
+          path: model/a1000/smolvla-base-expert2-a1000
+          config: conversion/configs/a1000/smolvla-base-expert2-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-expert2-a1000/policy.md
+          model_uid: 3441433864
+          inputs:
+          - name: hid
+            shape:
+            - 1
+            - 1
+            - 50
+            - 720
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 720
+            - 50
+            - 1
+            - 1
+          - name: cosE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: sinE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: maskS
+            shape:
+            - 1
+            - 1
+            - 150
+            - 291
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 291
+            - 150
+            - 1
+          - name: maskC
+            shape:
+            - 1
+            - 1
+            - 150
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 150
+            - 1
+          - name: kt6
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v6
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt7
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v7
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt8
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v8
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt9
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v9
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt10
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v10
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt11
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v11
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          n_outputs: 1
+          size: 37929069
+          files:
+            smolvla-base-expert2.ModelGraph.bin: 64123d0d1414e0534384c0014a6ae2ac74b57103e35ee448af98b8206a89cd5c
+            smolvla-base-expert2.ModelGraph.bin.txt: c4c7f15b663c8b2ed87ef609988a5bcd1c8082eb1f9edc2ee5452e1975cd99a2
+            smolvla-base-expert2.meta: e83c932ddde24013dd6c660691d347063d19f857cd62d19490d2846684cce7d1
+            smolvla-base-expert2.sdag.bin: c8284a8e7c1430599e4f8c3774bd78e032a080b96f9a2fa212e63bacac622d71
+            weights.bin: 342bf141b16c1b8906414eab412151aaf3173fb0256c5d3b6b8d488acef65bdc
+          board_status: supported
+        - package: smolvla-base-expert3-a1000
+          stage: expert3
+          path: model/a1000/smolvla-base-expert3-a1000
+          config: conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml
+          benchmark: benchmarks/a1000/smolvla-base-expert3-a1000/policy.md
+          model_uid: 3486172110
+          inputs:
+          - name: hid
+            shape:
+            - 1
+            - 1
+            - 50
+            - 720
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 720
+            - 50
+            - 1
+            - 1
+          - name: cosE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: sinE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: maskS
+            shape:
+            - 1
+            - 1
+            - 150
+            - 291
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 291
+            - 150
+            - 1
+          - name: maskC
+            shape:
+            - 1
+            - 1
+            - 150
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 150
+            - 1
+          - name: kt12
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v12
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt13
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v13
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt14
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v14
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt15
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v15
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          n_outputs: 1
+          size: 25323645
+          files:
+            smolvla-base-expert3.ModelGraph.bin: 8a5e36aadeb887f9ac5200dd8d03986b018e513ec31dfcf42df32122c712abea
+            smolvla-base-expert3.ModelGraph.bin.txt: 1bf1e13b764d7e63579fd9770c44e040953ea5df46a2588336e9af988bf3fd8f
+            smolvla-base-expert3.meta: 5281b12a64f830869c104981775570ebe63cac4b7ba5fd22b92cb6ebdf07e36f
+            smolvla-base-expert3.sdag.bin: 0cdd471db5c7fa7289b5d032045d2e5646acf14304506be303a1f592967be78e
+            weights.bin: 1c9f097e1b32ce211d21199a0cfaa7302ef1e02ad6bb07f37f205938328121ef
+          board_status: supported
+      c1200:
+        parts:
+        - package: smolvla-base-vision1-c1200
+          stage: vision1
+          path: model/c1200/smolvla-base-vision1-c1200
+          config: conversion/configs/c1200/smolvla-base-vision1-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-vision1-c1200/policy.md
+          model_uid: 78256709
+          inputs:
+          - name: patches
+            shape:
+            - 1
+            - 768
+            - 32
+            - 32
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 768
+            - 32
+            - 32
+            - 1
+          n_outputs: 1
+          size: 172784525
+          files:
+            smolvla-base-vision1.ModelGraph.bin: cea1f876351ac63bf2f158c073c389ed8a6146ccbc4579c4ea286280550204d1
+            smolvla-base-vision1.ModelGraph.bin.txt: 2596aef3f780b1372a218e391e65754698d066f4009b3fc6d3ada70b37d9d417
+            smolvla-base-vision1.meta: ddc09631aeaa721c9a96fd7296c6e5b29722a874732d5c94b7e1f679ada1bf95
+            smolvla-base-vision1.sdag.bin: f36c0807f9774e4d0c62f1544da6c81f2839f5618e6bc0284efdde26105818b2
+            weights.bin: 61d411b3b97009b4ad011b7d648608c4d434ed2121b5f964c4b72b78aab9deab
+          board_status: supported
+        - package: smolvla-base-vision2-c1200
+          stage: vision2
+          path: model/c1200/smolvla-base-vision2-c1200
+          config: conversion/configs/c1200/smolvla-base-vision2-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-vision2-c1200/policy.md
+          model_uid: 3855943951
+          inputs:
+          - name: hid
+            shape:
+            - 1
+            - 1
+            - 1024
+            - 768
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 768
+            - 1024
+            - 1
+            - 1
+          n_outputs: 1
+          size: 182442525
+          files:
+            smolvla-base-vision2.ModelGraph.bin: 466dd9419b46874307a25cb51d96d604e19da0595743d4f866d94bbb80af6283
+            smolvla-base-vision2.ModelGraph.bin.txt: 9e9ca740d7af199c2c11eb05b7fb1e278c688780b1f28fd5af51cee16b0d2d16
+            smolvla-base-vision2.meta: bc4c98b43e80d7ad882194deb998edf69e6562d22aba84fdde993ada15bb70cc
+            smolvla-base-vision2.sdag.bin: d1f5737d08154287c30f920122be0f2d6b33f5e88d60e307600b308d7cfb0589
+            weights.bin: 74a5708e87e0ce2718d2cf8735da14637318f9f216ce0e61b36d1afeceb67ff9
+          board_status: supported
+        - package: smolvla-base-prefix1-c1200
+          stage: prefix1
+          path: model/c1200/smolvla-base-prefix1-c1200
+          config: conversion/configs/c1200/smolvla-base-prefix1-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-prefix1-c1200/policy.md
+          model_uid: 1740797477
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 59951088
+          files:
+            smolvla-base-prefix1.ModelGraph.bin: 9f04ea40251ec0eeee7f09112377fba9752218513b6aefd0eae7bb6139a47065
+            smolvla-base-prefix1.ModelGraph.bin.txt: 4adf1bff54d481d3161af9fa886354cb06a9ad7e2c7597ebf283f4e6a53064fe
+            smolvla-base-prefix1.meta: f4155330f1d3e6e289716bc1510784c1a91fdaf63c5291af1a70983011387d6b
+            smolvla-base-prefix1.sdag.bin: 2fa20796abbf04f75a4a80aaad0f2667694a0a6aa78281374e0ff9e05df7c03d
+            weights.bin: e60080b0fc830e3da299a17887baddab390877d777686c1e3bf8d0716f786f65
+          board_status: supported
+        - package: smolvla-base-prefix2-c1200
+          stage: prefix2
+          path: model/c1200/smolvla-base-prefix2-c1200
+          config: conversion/configs/c1200/smolvla-base-prefix2-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-prefix2-c1200/policy.md
+          model_uid: 2797491423
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 60348053
+          files:
+            smolvla-base-prefix2.ModelGraph.bin: 934db1761b7ddd403b3c948d6c6cf5f12b4a71a9908db692e545618a3565e942
+            smolvla-base-prefix2.ModelGraph.bin.txt: 0e14328fac417cc218e6a73074022feec470fd433caa5c018b21eeaba272117d
+            smolvla-base-prefix2.meta: 02739be40e7bd6d4d478dcccc812f5d9c0e5dc1ac64c2638088716c3bbe37a2d
+            smolvla-base-prefix2.sdag.bin: 8fa52c39bf95a43c592e0f509c39a09020ae4d28624070a15b0e2f493b06bc94
+            weights.bin: e28a80486b45df03afaa682282eefe515d1101bee809d4dfaccab99bd49a3d94
+          board_status: supported
+        - package: smolvla-base-prefix3-c1200
+          stage: prefix3
+          path: model/c1200/smolvla-base-prefix3-c1200
+          config: conversion/configs/c1200/smolvla-base-prefix3-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-prefix3-c1200/policy.md
+          model_uid: 1802000371
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 59947905
+          files:
+            smolvla-base-prefix3.ModelGraph.bin: 1118e5e39e60e626b75e5a53d85fe2673e97619c8fde3f881990ff52fdcfbdc0
+            smolvla-base-prefix3.ModelGraph.bin.txt: 46e9258986d6199484ee912a545f8bfe1552dfe03e243b6adad406be160088eb
+            smolvla-base-prefix3.meta: 7d45244726eacbd1f8a6314184eaf9f9dcf99694535f4c42ed19d15df7d86e8f
+            smolvla-base-prefix3.sdag.bin: 5148ecce896ffee537d8c7f06875ce2beef5089523ea79d42a2c9ebf238ee00b
+            weights.bin: be32478474fc06ddc0090dec18c20e7d9b41d6ddbb5366b670b22c1c041979dd
+          board_status: supported
+        - package: smolvla-base-prefix4-c1200
+          stage: prefix4
+          path: model/c1200/smolvla-base-prefix4-c1200
+          config: conversion/configs/c1200/smolvla-base-prefix4-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-prefix4-c1200/policy.md
+          model_uid: 1257873903
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 60347798
+          files:
+            smolvla-base-prefix4.ModelGraph.bin: a5d00a3eef94c4602cd7537964e53d7a5267e22280daf764ceed52a0eed5a55e
+            smolvla-base-prefix4.ModelGraph.bin.txt: 221771dcf134907b89769779e8b916793ebde72de07ea1290fac0aa964b64994
+            smolvla-base-prefix4.meta: f23844b992db9dd5b8a8c3a98857a512a7f00561a9e8aaea97544e1edc9ee655
+            smolvla-base-prefix4.sdag.bin: cca6d3b56d82845ec74017129fadf5992d2d41948c2108594a90e95c267e3115
+            weights.bin: 0fab2d5054e0934cfbdad292565a04e8d499298e6d1b14cd48eb3b95ab5901ae
+          board_status: supported
+        - package: smolvla-base-prefix5-c1200
+          stage: prefix5
+          path: model/c1200/smolvla-base-prefix5-c1200
+          config: conversion/configs/c1200/smolvla-base-prefix5-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-prefix5-c1200/policy.md
+          model_uid: 906365182
+          inputs:
+          - name: xi
+            shape:
+            - 1
+            - 1
+            - 192
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 192
+            - 1
+            - 1
+          - name: xt
+            shape:
+            - 1
+            - 1
+            - 49
+            - 960
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 960
+            - 49
+            - 1
+            - 1
+          - name: cos
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: sin
+            shape:
+            - 1
+            - 1
+            - 241
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 241
+            - 1
+          - name: bias
+            shape:
+            - 1
+            - 1
+            - 723
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 723
+            - 1
+          - name: cosT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          - name: sinT
+            shape:
+            - 1
+            - 1
+            - 64
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 64
+            - 1
+          n_outputs: 8
+          size: 61632862
+          files:
+            smolvla-base-prefix5.ModelGraph.bin: 9270c5aa7541600e61f11f63ec57ee35a07917f4e9ad2157ec1b4b1f7e758ce8
+            smolvla-base-prefix5.ModelGraph.bin.txt: 708eb035d8c7a4a29480ee4b2ff7387e0803201ad5b2a44435ea1c5b767a1ffc
+            smolvla-base-prefix5.meta: 431070b87995376c284f5054a84eb069c51e37cbe563b2f401b7a9317a2114aa
+            smolvla-base-prefix5.sdag.bin: 3fed95a9efcdac0168c3d23f099c05202ef5afd40e8933284a6c16cdb03a26e5
+            weights.bin: 2b7bb143d70a1f0007f0e7f93b9042d847d8754291102e401be8e8695f5271e5
+          board_status: supported
+        - package: smolvla-base-expert1-c1200
+          stage: expert1
+          path: model/c1200/smolvla-base-expert1-c1200
+          config: conversion/configs/c1200/smolvla-base-expert1-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-expert1-c1200/policy.md
+          model_uid: 2410323409
+          inputs:
+          - name: x_t
+            shape:
+            - 1
+            - 1
+            - 50
+            - 32
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 32
+            - 50
+            - 1
+            - 1
+          - name: temb
+            shape:
+            - 1
+            - 1
+            - 1
+            - 720
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 720
+            - 1
+            - 1
+            - 1
+          - name: cosE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: sinE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: maskS
+            shape:
+            - 1
+            - 1
+            - 150
+            - 291
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 291
+            - 150
+            - 1
+          - name: maskC
+            shape:
+            - 1
+            - 1
+            - 150
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 150
+            - 1
+          - name: kt0
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v0
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt1
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v1
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt2
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v2
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt3
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v3
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt4
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v4
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt5
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v5
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          n_outputs: 1
+          size: 80527063
+          files:
+            smolvla-base-expert1.ModelGraph.bin: 4cf7578b8a0db8cbe33428a9fc811460272bd28489a5a905ad769527d89647c7
+            smolvla-base-expert1.ModelGraph.bin.txt: 4d441376726524a68b2c778739a27fc9bb450584b4d290d6742e36729a7af7b3
+            smolvla-base-expert1.meta: 9abb6dee23920c86cea7a2cebacb89856532d4cda2e04ff5c44b4d12b4ba6d11
+            smolvla-base-expert1.sdag.bin: fd355c348dfdd82c9cde3fa8e27231bd09a9a7156d2f5008b435acc0c4fe4531
+            weights.bin: 650dee682a42ac540fdee028706b53e672bf2e746e979c802bfcd06e342253a1
+          board_status: supported
+        - package: smolvla-base-expert2-c1200
+          stage: expert2
+          path: model/c1200/smolvla-base-expert2-c1200
+          config: conversion/configs/c1200/smolvla-base-expert2-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-expert2-c1200/policy.md
+          model_uid: 611811786
+          inputs:
+          - name: hid
+            shape:
+            - 1
+            - 1
+            - 50
+            - 720
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 720
+            - 50
+            - 1
+            - 1
+          - name: cosE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: sinE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: maskS
+            shape:
+            - 1
+            - 1
+            - 150
+            - 291
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 291
+            - 150
+            - 1
+          - name: maskC
+            shape:
+            - 1
+            - 1
+            - 150
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 150
+            - 1
+          - name: kt6
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v6
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt7
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v7
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt8
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v8
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt9
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v9
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt10
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v10
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt11
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v11
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          n_outputs: 1
+          size: 76879840
+          files:
+            smolvla-base-expert2.ModelGraph.bin: c8cae80cb8f9b52bb23e45be24aff9c537df8a673526df753f30b63bbdc5cfea
+            smolvla-base-expert2.ModelGraph.bin.txt: 0f9f21db8b6bd79fe893a94659d992b58c65c48621df599ca380815c859e141a
+            smolvla-base-expert2.meta: 92d6d205220ce28606978a519d1b21985cc5a3965b66db750da5a6eb7c533fa2
+            smolvla-base-expert2.sdag.bin: 94addb1d600f8a6507ebd12d3851ca396f1a5d751578d51007c6aad2678a3df1
+            weights.bin: 5f2dba49278a3c054a448fdb73ecc687b15b5a64be29e7d02b52425b11510f15
+          board_status: supported
+        - package: smolvla-base-expert3-c1200
+          stage: expert3
+          path: model/c1200/smolvla-base-expert3-c1200
+          config: conversion/configs/c1200/smolvla-base-expert3-c1200/policy.yaml
+          benchmark: benchmarks/c1200/smolvla-base-expert3-c1200/policy.md
+          model_uid: 2010233987
+          inputs:
+          - name: hid
+            shape:
+            - 1
+            - 1
+            - 50
+            - 720
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 720
+            - 50
+            - 1
+            - 1
+          - name: cosE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: sinE
+            shape:
+            - 1
+            - 1
+            - 50
+            - 64
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 64
+            - 50
+            - 1
+          - name: maskS
+            shape:
+            - 1
+            - 1
+            - 150
+            - 291
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 291
+            - 150
+            - 1
+          - name: maskC
+            shape:
+            - 1
+            - 1
+            - 150
+            - 241
+            dtype: INT8
+            ctype: DEFAULT
+            dorder: DWH
+            pitch:
+            - 16
+            - 241
+            - 150
+            - 1
+          - name: kt12
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v12
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt13
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v13
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt14
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v14
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          - name: kt15
+            shape:
+            - 1
+            - 5
+            - 64
+            - 241
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 256
+            - 64
+            - 5
+            - 1
+          - name: v15
+            shape:
+            - 1
+            - 5
+            - 241
+            - 64
+            dtype: INT16
+            ctype: DEFAULT
+            dorder: WHD
+            pitch:
+            - 64
+            - 241
+            - 5
+            - 1
+          n_outputs: 1
+          size: 51320502
+          files:
+            smolvla-base-expert3.ModelGraph.bin: 33b2be5363e6d83a5b59175730d23942a9f7f0fe952b08fb69ac804c881b1737
+            smolvla-base-expert3.ModelGraph.bin.txt: b11edb59782bc2f1c6d9114c3394894c5ff3655f58faf86c3c0cdeda760d54cf
+            smolvla-base-expert3.meta: 453e2e82ed98eb793c624f255a2e45ea1a23e248f6009d9f554c4295014aaa71
+            smolvla-base-expert3.sdag.bin: c099772aae55e4003192d6074547769690514baf68bfb7e920db0a89b0ad6d91
+            weights.bin: 9ee70822ec54e2b2caeb6b07ec2891f854c4dbe76d6ccb2e87e120a907b1a838
+          board_status: supported

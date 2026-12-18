@@ -1,0 +1,11 @@
+conversion/assets/smolvla-base-expert1/smolvla-base-expert1.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-expert2/smolvla-base-expert2.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-prefix2/smolvla-base-prefix2.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-prefix3/smolvla-base-prefix3.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-vision1/smolvla-base-vision1.onnx filter=lfs diff=lfs merge=lfs -text
+conversion/assets/smolvla-base-vision2/smolvla-base-vision2.onnx filter=lfs diff=lfs merge=lfs -text
+model/c1200/smolvla-base-vision1-c1200/weights.bin filter=lfs diff=lfs merge=lfs -text
+model/c1200/smolvla-base-vision2-c1200/weights.bin filter=lfs diff=lfs merge=lfs -text

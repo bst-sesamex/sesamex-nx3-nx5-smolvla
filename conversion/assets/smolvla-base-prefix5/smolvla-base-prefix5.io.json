@@ -1,0 +1,1 @@
+{"inputs": ["xi", "xt", "cos", "sin", "bias", "cosT", "sinT"], "outputs": ["kt12", "v12", "kt13", "v13", "kt14", "v14", "kt15", "v15"]}

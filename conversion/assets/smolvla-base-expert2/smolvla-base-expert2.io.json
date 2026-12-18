@@ -1,0 +1,1 @@
+{"inputs": ["hid", "cosE", "sinE", "maskS", "maskC", "kt6", "v6", "kt7", "v7", "kt8", "v8", "kt9", "v9", "kt10", "v10", "kt11", "v11"], "outputs": ["hid_out"]}

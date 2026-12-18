@@ -1,0 +1,85 @@
+{
+  "name": "smolvla-base-vision2",
+  "comp_version": "8.3.1-de1720ad",
+  "device": "A1000B0",
+  "meta_fmt_ver": 0.5,
+  "net_fw_commitid": "288cecf4",
+  "model_uid": 4294484686,
+  "has_edp_gemm": "Y",
+  "dsp_op": "Y",
+  "net_batch_size": 1,
+  "in_tensors": {
+    "num": 1,
+    "tensor_0": {
+      "name": "ddr_rf_hid_ts",
+      "tensor_name": "hid",
+      "merged_from_children": false,
+      "children_tensors": [],
+      "children_tensor_ch_nums": [],
+      "dequant_scale_num": 1,
+      "dequant_scale": [
+        0.00390625
+      ],
+      "ctype": "DEFAULT",
+      "dorder": "WHD",
+      "dim_len": 3,
+      "dtype": "INT16",
+      "Dim": {
+        "size": [
+          768,
+          1024,
+          1,
+          1
+        ],
+        "pitch": [
+          768,
+          1024,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "out_tensors": {
+    "num": 1,
+    "tensor_0": {
+      "name": "ddr_rf_img_emb_ts",
+      "tensor_name": "img_emb",
+      "merged_from_children": false,
+      "children_tensors": [],
+      "children_tensor_ch_nums": [],
+      "dequant_scale_num": 1,
+      "dequant_scale": [
+        32.0
+      ],
+      "ctype": "DEFAULT",
+      "dorder": "WHD",
+      "dim_len": 3,
+      "dtype": "INT8",
+      "Dim": {
+        "size": [
+          960,
+          64,
+          1,
+          1
+        ],
+        "pitch": [
+          960,
+          64,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "activation": {
+    "size": 631967744
+  },
+  "weight": {
+    "size": 64517824
+  },
+  "task_num": 126,
+  "dag": {
+    "size": 2304
+  }
+}

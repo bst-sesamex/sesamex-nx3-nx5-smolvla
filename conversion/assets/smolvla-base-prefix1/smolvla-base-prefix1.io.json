@@ -1,0 +1,1 @@
+{"inputs": ["xi", "xt", "cos", "sin", "bias", "cosT", "sinT"], "outputs": ["hid_img", "hid_txt", "kt0", "v0", "kt1", "v1", "kt2", "v2"]}
