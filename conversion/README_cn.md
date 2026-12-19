@@ -6,7 +6,7 @@
 
 ## 步骤
 
-1. **浮点模型**　`assets/` 随附原始视觉编码器及其他各段 ONNX。A1000 的两个视觉编译输入需先生成。在装有 NumPy、ONNX 和 ONNX Runtime 的主机上，从仓库根目录执行以下命令。C1200 跳过此步。
+1. **浮点模型**　`assets/` 随附原始视觉编码器及其他各段 ONNX。NX-3000-D008-M 的两个视觉编译输入需先生成。在装有 NumPy、ONNX 和 ONNX Runtime 的主机上，从仓库根目录执行以下命令。NX-5000-D016-M 跳过此步。
 
 ```bash
 (
@@ -32,25 +32,25 @@ bstnnx_run --config configs/a1000/smolvla-base-vision2-a1000/policy.yaml
 
 ## 编译配置
 
-| 芯片 | 包目录 | 配置 | 浮点模型（`model_path`） | 随附 | 校准输入 |
+| 平台 | 包目录 | 配置 | 浮点模型（`model_path`） | 随附 | 校准输入 |
 |-|-|-|-|-|-|
-| A1000 | `smolvla-base-vision1-a1000` | [configs/a1000/smolvla-base-vision1-a1000/policy.yaml](configs/a1000/smolvla-base-vision1-a1000/policy.yaml) | `./assets/smolvla-base-vision1/smolvla-base-vision1_a1000_f2conv2.onnx` | 由源文件生成 | `./calibration_npy/smolvla_vision1/patches` |
-| A1000 | `smolvla-base-vision2-a1000` | [configs/a1000/smolvla-base-vision2-a1000/policy.yaml](configs/a1000/smolvla-base-vision2-a1000/policy.yaml) | `./assets/smolvla-base-vision2/smolvla-base-vision2_a1000_f2conv2.onnx` | 由源文件生成 | `./calibration_npy/smolvla_vision2/hid` |
-| A1000 | `smolvla-base-prefix1-a1000` | [configs/a1000/smolvla-base-prefix1-a1000/policy.yaml](configs/a1000/smolvla-base-prefix1-a1000/policy.yaml) | `./assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx` | 是 | `./calibration_npy/smolvla_prefix1/xi` |
-| A1000 | `smolvla-base-prefix2-a1000` | [configs/a1000/smolvla-base-prefix2-a1000/policy.yaml](configs/a1000/smolvla-base-prefix2-a1000/policy.yaml) | `./assets/smolvla-base-prefix2/smolvla-base-prefix2.onnx` | 是 | `./calibration_npy/smolvla_prefix2/xi` |
-| A1000 | `smolvla-base-prefix3-a1000` | [configs/a1000/smolvla-base-prefix3-a1000/policy.yaml](configs/a1000/smolvla-base-prefix3-a1000/policy.yaml) | `./assets/smolvla-base-prefix3/smolvla-base-prefix3.onnx` | 是 | `./calibration_npy/smolvla_prefix3/xi` |
-| A1000 | `smolvla-base-prefix4-a1000` | [configs/a1000/smolvla-base-prefix4-a1000/policy.yaml](configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) | `./assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx` | 是 | `./calibration_npy/smolvla_prefix4/xi` |
-| A1000 | `smolvla-base-prefix5-a1000` | [configs/a1000/smolvla-base-prefix5-a1000/policy.yaml](configs/a1000/smolvla-base-prefix5-a1000/policy.yaml) | `./assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx` | 是 | `./calibration_npy/smolvla_prefix5/xi` |
-| A1000 | `smolvla-base-expert1-a1000` | [configs/a1000/smolvla-base-expert1-a1000/policy.yaml](configs/a1000/smolvla-base-expert1-a1000/policy.yaml) | `./assets/smolvla-base-expert1/smolvla-base-expert1.onnx` | 是 | `./calibration_npy/smolvla_expert1/x_t` |
-| A1000 | `smolvla-base-expert2-a1000` | [configs/a1000/smolvla-base-expert2-a1000/policy.yaml](configs/a1000/smolvla-base-expert2-a1000/policy.yaml) | `./assets/smolvla-base-expert2/smolvla-base-expert2.onnx` | 是 | `./calibration_npy/smolvla_expert2/hid` |
-| A1000 | `smolvla-base-expert3-a1000` | [configs/a1000/smolvla-base-expert3-a1000/policy.yaml](configs/a1000/smolvla-base-expert3-a1000/policy.yaml) | `./assets/smolvla-base-expert3/smolvla-base-expert3.onnx` | 是 | `./calibration_npy/smolvla_expert3/hid` |
-| C1200 | `smolvla-base-vision1-c1200` | [configs/c1200/smolvla-base-vision1-c1200/policy.yaml](configs/c1200/smolvla-base-vision1-c1200/policy.yaml) | `./assets/smolvla-base-vision1/smolvla-base-vision1.onnx` | 是 | `./calibration_npy/smolvla_vision1/patches` |
-| C1200 | `smolvla-base-vision2-c1200` | [configs/c1200/smolvla-base-vision2-c1200/policy.yaml](configs/c1200/smolvla-base-vision2-c1200/policy.yaml) | `./assets/smolvla-base-vision2/smolvla-base-vision2.onnx` | 是 | `./calibration_npy/smolvla_vision2/hid` |
-| C1200 | `smolvla-base-prefix1-c1200` | [configs/c1200/smolvla-base-prefix1-c1200/policy.yaml](configs/c1200/smolvla-base-prefix1-c1200/policy.yaml) | `./assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx` | 是 | `./calibration_npy/smolvla_prefix1/xi` |
-| C1200 | `smolvla-base-prefix2-c1200` | [configs/c1200/smolvla-base-prefix2-c1200/policy.yaml](configs/c1200/smolvla-base-prefix2-c1200/policy.yaml) | `./assets/smolvla-base-prefix2/smolvla-base-prefix2.onnx` | 是 | `./calibration_npy/smolvla_prefix2/xi` |
-| C1200 | `smolvla-base-prefix3-c1200` | [configs/c1200/smolvla-base-prefix3-c1200/policy.yaml](configs/c1200/smolvla-base-prefix3-c1200/policy.yaml) | `./assets/smolvla-base-prefix3/smolvla-base-prefix3.onnx` | 是 | `./calibration_npy/smolvla_prefix3/xi` |
-| C1200 | `smolvla-base-prefix4-c1200` | [configs/c1200/smolvla-base-prefix4-c1200/policy.yaml](configs/c1200/smolvla-base-prefix4-c1200/policy.yaml) | `./assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx` | 是 | `./calibration_npy/smolvla_prefix4/xi` |
-| C1200 | `smolvla-base-prefix5-c1200` | [configs/c1200/smolvla-base-prefix5-c1200/policy.yaml](configs/c1200/smolvla-base-prefix5-c1200/policy.yaml) | `./assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx` | 是 | `./calibration_npy/smolvla_prefix5/xi` |
-| C1200 | `smolvla-base-expert1-c1200` | [configs/c1200/smolvla-base-expert1-c1200/policy.yaml](configs/c1200/smolvla-base-expert1-c1200/policy.yaml) | `./assets/smolvla-base-expert1/smolvla-base-expert1.onnx` | 是 | `./calibration_npy/smolvla_expert1/x_t` |
-| C1200 | `smolvla-base-expert2-c1200` | [configs/c1200/smolvla-base-expert2-c1200/policy.yaml](configs/c1200/smolvla-base-expert2-c1200/policy.yaml) | `./assets/smolvla-base-expert2/smolvla-base-expert2.onnx` | 是 | `./calibration_npy/smolvla_expert2/hid` |
-| C1200 | `smolvla-base-expert3-c1200` | [configs/c1200/smolvla-base-expert3-c1200/policy.yaml](configs/c1200/smolvla-base-expert3-c1200/policy.yaml) | `./assets/smolvla-base-expert3/smolvla-base-expert3.onnx` | 是 | `./calibration_npy/smolvla_expert3/hid` |
+| NX-3000-D008-M | `smolvla-base-vision1-a1000` | [configs/a1000/smolvla-base-vision1-a1000/policy.yaml](configs/a1000/smolvla-base-vision1-a1000/policy.yaml) | `./assets/smolvla-base-vision1/smolvla-base-vision1_a1000_f2conv2.onnx` | 由源文件生成 | `./calibration_npy/smolvla_vision1/patches` |
+| NX-3000-D008-M | `smolvla-base-vision2-a1000` | [configs/a1000/smolvla-base-vision2-a1000/policy.yaml](configs/a1000/smolvla-base-vision2-a1000/policy.yaml) | `./assets/smolvla-base-vision2/smolvla-base-vision2_a1000_f2conv2.onnx` | 由源文件生成 | `./calibration_npy/smolvla_vision2/hid` |
+| NX-3000-D008-M | `smolvla-base-prefix1-a1000` | [configs/a1000/smolvla-base-prefix1-a1000/policy.yaml](configs/a1000/smolvla-base-prefix1-a1000/policy.yaml) | `./assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx` | 是 | `./calibration_npy/smolvla_prefix1/xi` |
+| NX-3000-D008-M | `smolvla-base-prefix2-a1000` | [configs/a1000/smolvla-base-prefix2-a1000/policy.yaml](configs/a1000/smolvla-base-prefix2-a1000/policy.yaml) | `./assets/smolvla-base-prefix2/smolvla-base-prefix2.onnx` | 是 | `./calibration_npy/smolvla_prefix2/xi` |
+| NX-3000-D008-M | `smolvla-base-prefix3-a1000` | [configs/a1000/smolvla-base-prefix3-a1000/policy.yaml](configs/a1000/smolvla-base-prefix3-a1000/policy.yaml) | `./assets/smolvla-base-prefix3/smolvla-base-prefix3.onnx` | 是 | `./calibration_npy/smolvla_prefix3/xi` |
+| NX-3000-D008-M | `smolvla-base-prefix4-a1000` | [configs/a1000/smolvla-base-prefix4-a1000/policy.yaml](configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) | `./assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx` | 是 | `./calibration_npy/smolvla_prefix4/xi` |
+| NX-3000-D008-M | `smolvla-base-prefix5-a1000` | [configs/a1000/smolvla-base-prefix5-a1000/policy.yaml](configs/a1000/smolvla-base-prefix5-a1000/policy.yaml) | `./assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx` | 是 | `./calibration_npy/smolvla_prefix5/xi` |
+| NX-3000-D008-M | `smolvla-base-expert1-a1000` | [configs/a1000/smolvla-base-expert1-a1000/policy.yaml](configs/a1000/smolvla-base-expert1-a1000/policy.yaml) | `./assets/smolvla-base-expert1/smolvla-base-expert1.onnx` | 是 | `./calibration_npy/smolvla_expert1/x_t` |
+| NX-3000-D008-M | `smolvla-base-expert2-a1000` | [configs/a1000/smolvla-base-expert2-a1000/policy.yaml](configs/a1000/smolvla-base-expert2-a1000/policy.yaml) | `./assets/smolvla-base-expert2/smolvla-base-expert2.onnx` | 是 | `./calibration_npy/smolvla_expert2/hid` |
+| NX-3000-D008-M | `smolvla-base-expert3-a1000` | [configs/a1000/smolvla-base-expert3-a1000/policy.yaml](configs/a1000/smolvla-base-expert3-a1000/policy.yaml) | `./assets/smolvla-base-expert3/smolvla-base-expert3.onnx` | 是 | `./calibration_npy/smolvla_expert3/hid` |
+| NX-5000-D016-M | `smolvla-base-vision1-c1200` | [configs/c1200/smolvla-base-vision1-c1200/policy.yaml](configs/c1200/smolvla-base-vision1-c1200/policy.yaml) | `./assets/smolvla-base-vision1/smolvla-base-vision1.onnx` | 是 | `./calibration_npy/smolvla_vision1/patches` |
+| NX-5000-D016-M | `smolvla-base-vision2-c1200` | [configs/c1200/smolvla-base-vision2-c1200/policy.yaml](configs/c1200/smolvla-base-vision2-c1200/policy.yaml) | `./assets/smolvla-base-vision2/smolvla-base-vision2.onnx` | 是 | `./calibration_npy/smolvla_vision2/hid` |
+| NX-5000-D016-M | `smolvla-base-prefix1-c1200` | [configs/c1200/smolvla-base-prefix1-c1200/policy.yaml](configs/c1200/smolvla-base-prefix1-c1200/policy.yaml) | `./assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx` | 是 | `./calibration_npy/smolvla_prefix1/xi` |
+| NX-5000-D016-M | `smolvla-base-prefix2-c1200` | [configs/c1200/smolvla-base-prefix2-c1200/policy.yaml](configs/c1200/smolvla-base-prefix2-c1200/policy.yaml) | `./assets/smolvla-base-prefix2/smolvla-base-prefix2.onnx` | 是 | `./calibration_npy/smolvla_prefix2/xi` |
+| NX-5000-D016-M | `smolvla-base-prefix3-c1200` | [configs/c1200/smolvla-base-prefix3-c1200/policy.yaml](configs/c1200/smolvla-base-prefix3-c1200/policy.yaml) | `./assets/smolvla-base-prefix3/smolvla-base-prefix3.onnx` | 是 | `./calibration_npy/smolvla_prefix3/xi` |
+| NX-5000-D016-M | `smolvla-base-prefix4-c1200` | [configs/c1200/smolvla-base-prefix4-c1200/policy.yaml](configs/c1200/smolvla-base-prefix4-c1200/policy.yaml) | `./assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx` | 是 | `./calibration_npy/smolvla_prefix4/xi` |
+| NX-5000-D016-M | `smolvla-base-prefix5-c1200` | [configs/c1200/smolvla-base-prefix5-c1200/policy.yaml](configs/c1200/smolvla-base-prefix5-c1200/policy.yaml) | `./assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx` | 是 | `./calibration_npy/smolvla_prefix5/xi` |
+| NX-5000-D016-M | `smolvla-base-expert1-c1200` | [configs/c1200/smolvla-base-expert1-c1200/policy.yaml](configs/c1200/smolvla-base-expert1-c1200/policy.yaml) | `./assets/smolvla-base-expert1/smolvla-base-expert1.onnx` | 是 | `./calibration_npy/smolvla_expert1/x_t` |
+| NX-5000-D016-M | `smolvla-base-expert2-c1200` | [configs/c1200/smolvla-base-expert2-c1200/policy.yaml](configs/c1200/smolvla-base-expert2-c1200/policy.yaml) | `./assets/smolvla-base-expert2/smolvla-base-expert2.onnx` | 是 | `./calibration_npy/smolvla_expert2/hid` |
+| NX-5000-D016-M | `smolvla-base-expert3-c1200` | [configs/c1200/smolvla-base-expert3-c1200/policy.yaml](configs/c1200/smolvla-base-expert3-c1200/policy.yaml) | `./assets/smolvla-base-expert3/smolvla-base-expert3.onnx` | 是 | `./calibration_npy/smolvla_expert3/hid` |
