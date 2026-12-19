@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: sh run_demo.sh [a1000|c1200|-A1000|-C1200]
-# One SmolVLA action chunk (8 NPU parts, 10 denoising steps) on ../../test_data/sample_0_{top,wrist}.png +
+# One SmolVLA action chunk (10 NPU parts, 10 denoising steps) on ../../test_data/sample_0_{top,wrist}.png +
 # sample_0_state.txt + prompt_ids.txt with the fixed initial noise sample_0_noise.txt; prints per-part run+wait
 # medians and the end-to-end chunk latency (2 warm-up + 10 timed chunks), writes
 # ../../test_data/smolvla_inferresult.jpg (or smolvla-a1000_inferresult.jpg on a1000).

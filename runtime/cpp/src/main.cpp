@@ -1,4 +1,4 @@
-// SmolVLA (smolvla_base) C1200 demo / benchmark: 8 NPU parts + CPU glue, one 50-step action chunk per call.
+// SmolVLA on A1000B0 and C1200. Ten NPU graphs produce a 50-step action chunk.
 //   smolvla_policy --model-root ../../model/c1200 --cpu ../../model/cpu --top a.png --wrist b.png
 //                  --state s.txt --ids prompt_ids.txt --norm norm_stats.txt [--noise noise.txt | --seed 0]
 //                  [--steps 10] [-w 2] [-l 10] [-o result.jpg] [--dump actions.txt]

@@ -1,9 +1,10 @@
-"""Held-out evaluation of SmolVLA (smolvla_base) on C1200: float ONNX chain vs on-board chain vs data set ground truth.
+"""Held-out evaluation of SmolVLA (smolvla_base) on A1000B0 and C1200: float ONNX chain vs on-board chain vs data set ground truth.
 
-Data set: lerobot/svla_so100_pickplace (SO-100, top + wrist 640x480, 6-DoF).  conversion/prepare_data.py writes
-DATA.npz; the held-out frames are global frame n % 98 == 49 (calibration: n % 98 == 0, disjoint).
-Every 2nd held-out frame is used (100 frames).  Prompt: the data set task "Pick up the cube and place it in the box."
-for every frame; initial noise: numpy RandomState(1000 + i), fixed per frame and shared by float and board.
+Data set: lerobot/svla_so100_pickplace (SO-100, top + wrist 640x480, 6-DoF).
+For a selected set, export an NPZ containing n (global frame IDs), top and wrist (RGB),
+state, gt [N,50,6], episode, and noise [N,50,32] or [N,1,50,32]. Each row needs a
+full action chunk unless valid is supplied. With no noise field, use every fourth row
+starting at index 1 of the original data and seed the noise with 1000 + i.
 Errors are in raw SO-100 units (the data set's joint values; gripper = channel 5).
 
   python3 eval_heldout.py export  --npz DATA.npz --data HELDOUT_DIR        (host / server, writes PNG frames)
@@ -23,23 +24,29 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "../runtime/python"))
 import smolvla_glue as G  # noqa: E402
 
-TASK = "Pick up the cube and place it in the box."
 TD = os.path.join(HERE, "../test_data")
-CPU = os.path.join(HERE, "../model/cpu")
 
 
 def export(a):
     import cv2
-    d = np.load(a.npz, allow_pickle=True)
-    ks = [k for k in range(len(d["n"])) if k % 4 == 1]          # odd = held-out, every 2nd of them
+    d = np.load(a.npz, allow_pickle=False)
+    ks = np.arange(len(d["n"]))
+    if "noise" in d:
+        noise = d["noise"].reshape(len(ks), 50, 32).astype(np.float32)
+    else:
+        ks = ks[1::4]
+        noise = np.stack([np.random.RandomState(1000 + i).randn(50, 32).astype(np.float32) for i in range(len(ks))])
+    valid = d.get("valid", np.ones(len(d["n"]), dtype=bool))[ks]
     os.makedirs(os.path.join(a.data, "frames"), exist_ok=True)
-    for i, k in enumerate(ks):
-        cv2.imwrite(os.path.join(a.data, "frames/%03d_top.png" % i), d["top"][k][:, :, ::-1])
-        cv2.imwrite(os.path.join(a.data, "frames/%03d_wrist.png" % i), d["wrist"][k][:, :, ::-1])
-    noise = np.stack([np.random.RandomState(1000 + i).randn(50, 32).astype(np.float32) for i in range(len(ks))])
+    for camera in ("top", "wrist"):
+        images = d[camera]
+        for i, k in enumerate(ks):
+            path = os.path.join(a.data, "frames", f"{i:03d}_{camera}.png")
+            if not cv2.imwrite(path, images[k][:, :, ::-1]):
+                raise OSError(f"Could not write {path}")
     np.savez(os.path.join(a.data, "heldout.npz"), n=d["n"][ks], state=d["state"][ks], gt=d["gt"][ks],
-             valid=d["valid"][ks], episode=d["episode"][ks], noise=noise)
-    print(len(ks), "frames,", int(d["valid"][ks].sum()), "with a full 50-step GT chunk")
+             valid=valid, episode=d["episode"][ks], noise=noise)
+    print(len(ks), "frames,", int(valid.sum()), "with a full 50-step GT chunk")
 
 
 def frames(a, h, i):
@@ -50,15 +57,10 @@ def frames(a, h, i):
 
 
 def common(a):
-    from bpe_tokenizer import BpeTokenizer
-    from pybsnn_demo import EmbedTable, load_norm
+    from pybsnn_demo import bundled_prompt, load_norm
     h = np.load(os.path.join(a.data, "heldout.npz"))
     ns = load_norm(os.path.join(TD, "norm_stats.txt"))
-    ids, mask = BpeTokenizer(os.path.join(CPU, "tokenizer.json")).encode_padded(TASK + "\n", 48, 2)
-    tables = dict(embed=EmbedTable(os.path.join(CPU, "embed_tokens_bf16.bin")),
-                  state_w=np.fromfile(os.path.join(CPU, "state_proj_w.bin"), np.float32).reshape(960, 32),
-                  state_b=np.fromfile(os.path.join(CPU, "state_proj_b.bin"), np.float32))
-    return h, ns, np.array(ids), np.array(mask), tables
+    return h, ns, *bundled_prompt()
 
 
 def run_all(a, run, tag):
@@ -121,8 +123,14 @@ def run_float(a):
 def run_board(a):
     from smolvla_bsnn import BsnnParts
     _, io = G.pipeline()
-    parts = BsnnParts(a.model_root, io)
-    run_all(a, parts.run, "board")
+    from pybsnn_demo import detect_chip
+    chip = detect_chip()
+    root = a.model_root or os.path.join(HERE, "../model", chip)
+    parts = BsnnParts(root, io, chip)
+    try:
+        run_all(a, parts.run, "board")
+    finally:
+        parts.close()
     json.dump({k: float(np.median(v)) for k, v in parts.times.items()},
               open(os.path.join(a.out, "board_part_ms.json"), "w"), indent=1)
 
@@ -160,7 +168,7 @@ def main():
     ap.add_argument("--npz")
     ap.add_argument("--data", required=True)
     ap.add_argument("--onnx")
-    ap.add_argument("--model-root", default=os.path.join(HERE, "../model/c1200"))
+    ap.add_argument("--model-root", help="chip package directory (default: auto-detect board)")
     ap.add_argument("--out", default="eval_out")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--threads", type=int, default=8)

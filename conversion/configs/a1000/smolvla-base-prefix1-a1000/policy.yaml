@@ -1,7 +1,7 @@
 # BSTNNX 8.3.1 compile config for model/a1000/smolvla-base-prefix1-a1000/
 # Run from conversion/:  bstnnx_run --config configs/a1000/smolvla-base-prefix1-a1000/policy.yaml
 model_name: smolvla-base-prefix1
-model_path: ./assets/smolvla-base-prefix1/smolvla-base-prefix1.onnx
+model_path: ./assets/smolvla-base-prefix1/smolvla-base-prefix1_a1000.onnx
 result_dir: ./output/smolvla-base-prefix1-a1000
 inputs:
 - data_reader_method: npy_folder_data_reader
@@ -33,7 +33,7 @@ inputs:
   name: sinT
   non_image_input: true
 auto_dal: false
-size_limit: 200
+size_limit: 20
 eval_size_limit: 1
 accuracy_level: 2
 calibration_method: minmax
@@ -55,6 +55,7 @@ license_free: true
 net_batch_size: 1
 no_convert_channel_gather_to_conv: all
 no_convert_globalavgpool_to_conv: all
+no_convert_matmul_gemm_to_conv: all
 no_convert_prelu_to_conv_module: all
 no_convert_resize_to_conv: all
 no_convert_slice: all
@@ -94,4 +95,3 @@ stage:
   stage_name: code_compilation_stage
 - priority: 1500
   stage_name: userland_stage
-resume: false

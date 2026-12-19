@@ -1,65 +1,31 @@
 # SmolVLA · `smolvla-base-prefix4-a1000`
 
-Robotic policy · NX-3000-D008-M · BSTNNX `8.3.1-de1720ad` · model `smolvla-base`
+NX-3000-D008-M · BSTNNX `8.3.1-de1720ad` · libbsnnrt `0.13.0` · bstnpu `0.1.5`
 
-## Test environment
+## Two-camera policy
 
-| Item | Value |
-|---|---|
-| Board | NX-3000-D008-M |
-| System | BST OS `2.1.0_20261117-001338_371859`, kernel `5.10.59+2.0.0-rt52` |
-| Runtime | libbsnnrt `0.13.0`, bstnpu `0.1.5`, firmware `master-v8.0.0`, auto engine |
-| Tool | `tools/bench/bsnn_bench` (native C++17 build) |
-| Method | Random input, batch 1. One untimed warm-up. Each of three rounds averages N synchronous `bsnn_run` + `bsnn_wait` calls. Report the median of the round means. Exclude input copies, explicit memory synchronization, CPU preprocessing and postprocessing. |
-| Round length | A separate probe selects 50, 20, 8 or 3 calls per round at thresholds of 15, 80 and 300 ms. |
-| Stability | Separate back-to-back run for at least 5 seconds after timing. |
-| Date | 2026-12-18 |
+| Metric | Value |
+|---|---:|
+| Median time per `prefix4` call | 92.935 ms |
+| Calls to `prefix4` per action chunk | 1 |
+| End-to-end time per chunk (39 NPU calls) | 4.603 s |
+| Action chunks per second | 0.217 |
 
-## Results
-
-| Item | Value |
-|---|---|
-| Timing status | Completed |
-| Latency (median) | **46.091 ms** (rounds: 46.085, 46.091, 46.095 ms, 20 inferences per round) |
-| Equivalent rate | **21.70 FPS** |
-| Probe latency | 46.069 ms |
-| NPU memory | 110.5 MiB (weights 29.3 MiB, internal 76.2 MiB, I/O 5.0 MiB) |
-| Stability | 106 inferences in 5.04 s, 0 failures |
-| `smolvla-base` (each package once) | **855.926 ms / 1.17 FPS** |
-| Model UID | `0x2a97b0e3` |
-
-Equivalent FPS uses the unrounded package latency. A split-model estimate sums the displayed per-package latencies once each, excluding inter-stage work and repeated calls. Stability counts use a separate wall-clock interval. This timing test does not validate output accuracy.
-
-## Inputs and outputs
-
-| Tensor | Shape | Type | Format | Layout |
-|-|-|-|-|-|
-| input `xi` | 1x1x192x960 | INT16 | DEFAULT | WHD |
-| input `xt` | 1x1x49x960 | INT16 | DEFAULT | WHD |
-| input `cos` | 1x1x241x64 | INT8 | DEFAULT | DWH |
-| input `sin` | 1x1x241x64 | INT8 | DEFAULT | DWH |
-| input `bias` | 1x1x723x241 | INT8 | DEFAULT | DWH |
-| input `cosT` | 1x1x64x241 | INT8 | DEFAULT | DWH |
-| input `sinT` | 1x1x64x241 | INT8 | DEFAULT | DWH |
-| outputs | 8 tensors | | | |
+The [native benchmark](../../../evaluator/README.md) runs ten denoising steps. The per-call time is the median of the per-chunk medians over nine steady-state chunks. End-to-end time is the mean over those chunks.
 
 ## Package
 
-Directory `model/a1000/smolvla-base-prefix4-a1000/`, compiled from [`conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml`](../../../conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml).
+Model UID `0x13e932f7` · [Compile configuration](../../../conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) · [Manifest](../../../manifest.yaml)
 
-| File | Size (bytes) | SHA256 |
-|-|-:|-|
-| `smolvla-base-prefix4.ModelGraph.bin` | 1,316 | `ce5163213a8fe08a573cdf2158952d80514f1ca18a294abc10ce16214cd6904c` |
-| `smolvla-base-prefix4.ModelGraph.bin.txt` | 23,054 | `a2a49ad7cb77c6e508a782842c521df148569fa4763d4f3489aec1ce6ee6a894` |
-| `smolvla-base-prefix4.meta` | 8,768 | `31019bf89ccb1ae1f1e05dec4191f2cadca1cb6650bb877e6b6759439dc1164f` |
-| `smolvla-base-prefix4.sdag.bin` | 191,232 | `20fe8c695a4807b01b68833083f0979f1215731713108ea671004093a37a3d62` |
-| `weights.bin` | 30,716,416 | `85ccd7b87c7ab4b3630b9029e47f024c6319445a1862a5e1346648cd5d7156e3` |
-
-## Reproduce
-
-On the board, from the repository root:
+| File | Bytes | SHA256 |
+|---|---:|---|
+| `smolvla-base-prefix4.ModelGraph.bin` | 1,676 | `4dd62386b1eff9faa5d8d132a24addb2721ef4aeaebe24da0ebd8b70d1ff19d5` |
+| `smolvla-base-prefix4.ModelGraph.bin.txt` | 29,403 | `95cf723d7733b30f84750b688b0671b1eda046e8ce121120228c26ac3f503525` |
+| `smolvla-base-prefix4.meta` | 8,813 | `5723e6a187638a3c4c18d920c8fec7fa411202f138557bf5f9240a7117039134` |
+| `smolvla-base-prefix4.sdag.bin` | 209,408 | `af198434ae66b72b5b3054ad86af3d352661b0b77820b3a7d47f61be36f011b5` |
+| `weights.bin` | 60,553,600 | `2ed7a1a155d79e6d27433b4167fb454af12b8973246860cbf338b58fde2c204c` |
 
 ```bash
 sh tools/verify.sh --chip a1000 smolvla-base
-sh tools/benchmark.sh smolvla-base --chip a1000
+sh tools/run.sh smolvla-base --chip a1000
 ```

@@ -99,7 +99,7 @@ models:
           path: model/a1000/smolvla-base-vision1-a1000
           config: conversion/configs/a1000/smolvla-base-vision1-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-vision1-a1000/policy.md
-          model_uid: 3936362306
+          model_uid: 936872343
           inputs:
           - name: patches
             shape:
@@ -116,20 +116,20 @@ models:
             - 32
             - 1
           n_outputs: 1
-          size: 55035340
+          size: 172780688
           files:
-            smolvla-base-vision1.ModelGraph.bin: c0c0f4092160387b5e08bd69a16bb33741eed318adb9b22ce4dbc7efcd93067c
-            smolvla-base-vision1.ModelGraph.bin.txt: 3fcd1792e9c1f64869e4724ed20b3668589656912fcfcc66591b8a46dfe24e58
-            smolvla-base-vision1.meta: 3fb8763173d94f95f727585b10524a063d539015b2be0569296a02a188fb009a
-            smolvla-base-vision1.sdag.bin: 12c3c952f2b998c27950cec6275983f4688d643769586f7b50fe315a32977232
-            weights.bin: 7517435a650df2930ab6105cdb1f088a7449756d141ebe7f61114dbbfe526548
+            smolvla-base-vision1.ModelGraph.bin: bc9fb7e2bbd79defe6b7aaea329bb1b002ee5e85e03d9b630673710e90fbb8a0
+            smolvla-base-vision1.ModelGraph.bin.txt: d52074a120c310f172ff5ce59ea372ae7b16f9c9895cc2528c084fddfa6f6ab0
+            smolvla-base-vision1.meta: 95def0fb0408de94e8ba54b23867048c17b810239add8458cf63da4a23345bf0
+            smolvla-base-vision1.sdag.bin: 264544b74a3ff0840091f1ba165ea8b5ac98de18e60a3fd7cc23bafafc938404
+            weights.bin: f68c0caf05d0bbbfd7c48eca3f9d5b3da3e257aed9ed1abc14a2edb9aa84c9b8
           board_status: supported
         - package: smolvla-base-vision2-a1000
           stage: vision2
           path: model/a1000/smolvla-base-vision2-a1000
           config: conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-vision2-a1000/policy.md
-          model_uid: 4294484686
+          model_uid: 2212705499
           inputs:
           - name: hid
             shape:
@@ -146,20 +146,20 @@ models:
             - 1
             - 1
           n_outputs: 1
-          size: 64693337
+          size: 182438688
           files:
-            smolvla-base-vision2.ModelGraph.bin: 0809c58a3b51ba3ef63a84cd457420955b14a77bbbd76a9287d1f2644fa453ff
-            smolvla-base-vision2.ModelGraph.bin.txt: 3b6aa64d67d08feebda12f5aec4e47ee98821ed6d1377378b9e55d028f4116bc
-            smolvla-base-vision2.meta: 8188199360537f8c2bee291c157981545ea28a673ad55682d7305d2cd9c9830c
-            smolvla-base-vision2.sdag.bin: 19ebd0435b9fba11297b377f88bc689ef14b2060c3b207290102783c01301f4b
-            weights.bin: 36d41e18e1e75653e2b347fc2e3cd0f8dc5eb6441192f87d069617d5a1257ce9
+            smolvla-base-vision2.ModelGraph.bin: cc1b01111fd4304697afdb7fae619cb4ff8336ebccdf802d4226270551db396f
+            smolvla-base-vision2.ModelGraph.bin.txt: 5a172ceeca26ce57e7a539f6751f952767d9c51e88e67810d431770f23ef08d8
+            smolvla-base-vision2.meta: 3aad531190451e3216c39f7860166e661a78166444d8aab042cccfcaa38b79da
+            smolvla-base-vision2.sdag.bin: babf8bd0df233ab9d7ede3276c067db6e81da1fdca265af60b169f48c38194e8
+            weights.bin: 51601cf68b2b6643c742ac0b6ef27b1b279f671554a1a1d22c69930b423c0886
           board_status: supported
         - package: smolvla-base-prefix1-a1000
           stage: prefix1
           path: model/a1000/smolvla-base-prefix1-a1000
           config: conversion/configs/a1000/smolvla-base-prefix1-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md
-          model_uid: 3742124312
+          model_uid: 517278497
           inputs:
           - name: xi
             shape:
@@ -260,20 +260,20 @@ models:
             - 64
             - 1
           n_outputs: 8
-          size: 30739920
+          size: 60410952
           files:
-            smolvla-base-prefix1.ModelGraph.bin: 71724f566fa9ce6ff0e4d1991ba399d7dc7a9e3d9bba23309836f963d07ab034
-            smolvla-base-prefix1.ModelGraph.bin.txt: bde6474a13164a1516433973b0af2451573e0cc1604b5bbf5214e8746f5871ff
-            smolvla-base-prefix1.meta: 630fa39e117c32e24aa91208475418cb47d7dccf9f6d95f49f5a6317b779b90e
-            smolvla-base-prefix1.sdag.bin: 0890a9fe753db7af9b6f68e58981da3e308ea36a6e8ca2b471955523dee7eb70
-            weights.bin: 86d08396b33d766ed6bbf8db396d9e35c09a9ee76ce376f900efe95ad4a0dba4
+            smolvla-base-prefix1.ModelGraph.bin: b1dfc68573ea24d7fb9d62744ef319499c98488625f08529992d2aeff325fa21
+            smolvla-base-prefix1.ModelGraph.bin.txt: 36fa5947ebdf418c32bcad4ac6c805c5b1340f8d59af7ec3306b66627d577736
+            smolvla-base-prefix1.meta: 9b3b04188e19af9df1d4226f6a17626bc9108c9574449df73fa7f2afce098964
+            smolvla-base-prefix1.sdag.bin: 868d02d46f3ea44c6ee558f4edffcdee11daa37a9cf6b53f7a87f55cfccbe011
+            weights.bin: b064e22613abd30e6bf934aca95110786bd36802e30a22113a6d6d2a3a48606a
           board_status: supported
         - package: smolvla-base-prefix2-a1000
           stage: prefix2
           path: model/a1000/smolvla-base-prefix2-a1000
           config: conversion/configs/a1000/smolvla-base-prefix2-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md
-          model_uid: 3804665862
+          model_uid: 3143463351
           inputs:
           - name: xi
             shape:
@@ -374,20 +374,20 @@ models:
             - 64
             - 1
           n_outputs: 8
-          size: 30940787
+          size: 60807662
           files:
-            smolvla-base-prefix2.ModelGraph.bin: ce5163213a8fe08a573cdf2158952d80514f1ca18a294abc10ce16214cd6904c
-            smolvla-base-prefix2.ModelGraph.bin.txt: a2a49ad7cb77c6e508a782842c521df148569fa4763d4f3489aec1ce6ee6a894
-            smolvla-base-prefix2.meta: 9e2e8ecb618d849f4869290587145e0510d85cf2344de379a118956e14a3b963
-            smolvla-base-prefix2.sdag.bin: 5044e38a49b8073f1cc17b234ac44b700e011ce7c8ac4fbc804250e07738ccd8
-            weights.bin: 68e02b9c596e77437b839eaa1ed8d2194a1aa072c47999ede13b0307700ea5ce
+            smolvla-base-prefix2.ModelGraph.bin: e152e482ad1e1913c6732b32cdca452a7a71295b94446d2300247ae98484882c
+            smolvla-base-prefix2.ModelGraph.bin.txt: 494f94b827bad9232d0f6fee786c4826ce43947903a40af1b14be3031ea45328
+            smolvla-base-prefix2.meta: 2151bf3617c8fe355bbc0884672829a28dc7d7034071aa8fa72266da48d2b982
+            smolvla-base-prefix2.sdag.bin: 1aae11eaf5e6a6959be27d5b3db4cb45adf9af789ac07fa5526efd5297214cb4
+            weights.bin: 3f6bd42672666a80a6e227017cca1ab1532bb8db374f0c0daaaeb53f54fddeea
           board_status: supported
         - package: smolvla-base-prefix3-a1000
           stage: prefix3
           path: model/a1000/smolvla-base-prefix3-a1000
           config: conversion/configs/a1000/smolvla-base-prefix3-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md
-          model_uid: 1965862148
+          model_uid: 4111669488
           inputs:
           - name: xi
             shape:
@@ -488,20 +488,20 @@ models:
             - 64
             - 1
           n_outputs: 8
-          size: 30739907
+          size: 60404593
           files:
-            smolvla-base-prefix3.ModelGraph.bin: 71724f566fa9ce6ff0e4d1991ba399d7dc7a9e3d9bba23309836f963d07ab034
-            smolvla-base-prefix3.ModelGraph.bin.txt: bde6474a13164a1516433973b0af2451573e0cc1604b5bbf5214e8746f5871ff
-            smolvla-base-prefix3.meta: df400ada7a901b7837752887daa89aa678ea2cc14df30abcf84c934ce2e8333a
-            smolvla-base-prefix3.sdag.bin: eb98fb4cde0e3d1afa7315b73b05296a8991cb8ec12cb36c6796ef88cc91ca65
-            weights.bin: ac0227a58c3d1eaeb661aab9e79547121a4c6d5a601efaff033f9e64e6caa95d
+            smolvla-base-prefix3.ModelGraph.bin: c4906a43ea42fca7fd97833a55c9c81cb2873ef13a22af6240524977c433deb7
+            smolvla-base-prefix3.ModelGraph.bin.txt: 5bd778ede98617ac970272f7d9d585f8174aca1b832e017d7f3fee4df80a791d
+            smolvla-base-prefix3.meta: b6481c25853fb7cf1e62e5b8e05ba20ae5bc518d455f21bfe32529b2a523148d
+            smolvla-base-prefix3.sdag.bin: 9c7d6faea1f09cc312a9a367dafd14e1cf57a4dd5b57e6e96d9906882083b173
+            weights.bin: 7f7dc566010599077fab539584bfa641fba82062ffdb4d0e09ae5c28797ee499
           board_status: supported
         - package: smolvla-base-prefix4-a1000
           stage: prefix4
           path: model/a1000/smolvla-base-prefix4-a1000
           config: conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md
-          model_uid: 714584291
+          model_uid: 334050039
           inputs:
           - name: xi
             shape:
@@ -602,20 +602,20 @@ models:
             - 64
             - 1
           n_outputs: 8
-          size: 30940786
+          size: 60802900
           files:
-            smolvla-base-prefix4.ModelGraph.bin: ce5163213a8fe08a573cdf2158952d80514f1ca18a294abc10ce16214cd6904c
-            smolvla-base-prefix4.ModelGraph.bin.txt: a2a49ad7cb77c6e508a782842c521df148569fa4763d4f3489aec1ce6ee6a894
-            smolvla-base-prefix4.meta: 31019bf89ccb1ae1f1e05dec4191f2cadca1cb6650bb877e6b6759439dc1164f
-            smolvla-base-prefix4.sdag.bin: 20fe8c695a4807b01b68833083f0979f1215731713108ea671004093a37a3d62
-            weights.bin: 85ccd7b87c7ab4b3630b9029e47f024c6319445a1862a5e1346648cd5d7156e3
+            smolvla-base-prefix4.ModelGraph.bin: 4dd62386b1eff9faa5d8d132a24addb2721ef4aeaebe24da0ebd8b70d1ff19d5
+            smolvla-base-prefix4.ModelGraph.bin.txt: 95cf723d7733b30f84750b688b0671b1eda046e8ce121120228c26ac3f503525
+            smolvla-base-prefix4.meta: 5723e6a187638a3c4c18d920c8fec7fa411202f138557bf5f9240a7117039134
+            smolvla-base-prefix4.sdag.bin: af198434ae66b72b5b3054ad86af3d352661b0b77820b3a7d47f61be36f011b5
+            weights.bin: 2ed7a1a155d79e6d27433b4167fb454af12b8973246860cbf338b58fde2c204c
           board_status: supported
         - package: smolvla-base-prefix5-a1000
           stage: prefix5
           path: model/a1000/smolvla-base-prefix5-a1000
           config: conversion/configs/a1000/smolvla-base-prefix5-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md
-          model_uid: 3345130922
+          model_uid: 629375390
           inputs:
           - name: xi
             shape:
@@ -716,20 +716,20 @@ models:
             - 64
             - 1
           n_outputs: 8
-          size: 31600544
+          size: 62086378
           files:
-            smolvla-base-prefix5.ModelGraph.bin: a4cd117b8d41522ef8ddaee8029b6f5b148d23cffbbcaf8c8d5e115cd5749dce
-            smolvla-base-prefix5.ModelGraph.bin.txt: 595ecd94632ed94355e8e1e665e0e27e6a36beda500b8b8825eba2a040269cd5
-            smolvla-base-prefix5.meta: e0a69e66a8e37aac2ae4092285fff9cb673ba32620d465fda241017df840bd3e
-            smolvla-base-prefix5.sdag.bin: 4c02d96478d4589965af86fd4b9070ee09b3ba0c55dfad11d351904e9a0349e0
-            weights.bin: 545336e069995406e4077a5e8c69cc31cd259f2104c897550184fbad2bec0150
+            smolvla-base-prefix5.ModelGraph.bin: 341d7e1c70f6781a196438eaaf5e16eb8c38ed7797ea688fe55d5804bf18c4ad
+            smolvla-base-prefix5.ModelGraph.bin.txt: 7e18988ff7cdf9c95511e76af8bffa06c64ff5ac450bf9f614cc8c79c314784e
+            smolvla-base-prefix5.meta: 26b736e9f094e54918d402482abdf12083252a856c452d0c8079525e2ea1c052
+            smolvla-base-prefix5.sdag.bin: dae297995f194f90cac632dc71d842f8adf84e4601ab1db10ddaa4b2f1d22d4b
+            weights.bin: 6b6169072b6cda4b9c0bbf86c2a41708284aa5af52e026af8e6934a2fd015d54
           board_status: supported
         - package: smolvla-base-expert1-a1000
           stage: expert1
           path: model/a1000/smolvla-base-expert1-a1000
           config: conversion/configs/a1000/smolvla-base-expert1-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-expert1-a1000/policy.md
-          model_uid: 3555160825
+          model_uid: 4279022187
           inputs:
           - name: x_t
             shape:
@@ -737,7 +737,7 @@ models:
             - 1
             - 50
             - 32
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -751,7 +751,7 @@ models:
             - 1
             - 1
             - 720
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -835,7 +835,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -891,7 +891,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -947,7 +947,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -984,20 +984,20 @@ models:
             - 5
             - 1
           n_outputs: 1
-          size: 39530779
+          size: 80744368
           files:
-            smolvla-base-expert1.ModelGraph.bin: 5dc48f5f39c5549f3344cec84f11cf671cf7e3d00d01055c3f993b76e8ef86a0
-            smolvla-base-expert1.ModelGraph.bin.txt: dcafa11c485a92121a418b0796fc208226f8be6bdf6283a26185a58f23e94e86
-            smolvla-base-expert1.meta: 2dd0f5479aa3c39784a0f9b5841be1bdd7d53fa7a804ce0c3a19545729da4b73
-            smolvla-base-expert1.sdag.bin: 7d5ebf4477d2ddc94d9bf9d2faaa0624352040e1849f4b586d86f29aa987ee26
-            weights.bin: f4f7ab8a84284762a22261826da9a078e8ccc8a0cb73434b38c8fc373c6c28a2
+            smolvla-base-expert1.ModelGraph.bin: bd691c1ef123eaf81cae2c840e3d0aaf01c8dd4604271886b41d4ca6091c8d0e
+            smolvla-base-expert1.ModelGraph.bin.txt: 290f3933e3f01b25ae16879fba9eb4688744cb67e4b751321219bea97ffc914c
+            smolvla-base-expert1.meta: 939fe67d1a131e81acb667805b065aabfc21258a67f17eb13c58454c30ce03bb
+            smolvla-base-expert1.sdag.bin: 771558f917f79616c566fc9084b8288fd95e5171b59adbf1791dda5588d70ef5
+            weights.bin: 9f4df6ebf3d2d75723ca09ac2b0d73da8f0d677ebd58b06fdb4ecc366b827606
           board_status: supported
         - package: smolvla-base-expert2-a1000
           stage: expert2
           path: model/a1000/smolvla-base-expert2-a1000
           config: conversion/configs/a1000/smolvla-base-expert2-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-expert2-a1000/policy.md
-          model_uid: 3441433864
+          model_uid: 1485975729
           inputs:
           - name: hid
             shape:
@@ -1089,7 +1089,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -1145,7 +1145,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -1201,7 +1201,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -1238,20 +1238,20 @@ models:
             - 5
             - 1
           n_outputs: 1
-          size: 37929069
+          size: 77111545
           files:
-            smolvla-base-expert2.ModelGraph.bin: 64123d0d1414e0534384c0014a6ae2ac74b57103e35ee448af98b8206a89cd5c
-            smolvla-base-expert2.ModelGraph.bin.txt: c4c7f15b663c8b2ed87ef609988a5bcd1c8082eb1f9edc2ee5452e1975cd99a2
-            smolvla-base-expert2.meta: e83c932ddde24013dd6c660691d347063d19f857cd62d19490d2846684cce7d1
-            smolvla-base-expert2.sdag.bin: c8284a8e7c1430599e4f8c3774bd78e032a080b96f9a2fa212e63bacac622d71
-            weights.bin: 342bf141b16c1b8906414eab412151aaf3173fb0256c5d3b6b8d488acef65bdc
+            smolvla-base-expert2.ModelGraph.bin: 75dd2275de2710d1fd0b9aaa9cb14d7aa6e060681acc107a6fcfe8cb8ea7d9b1
+            smolvla-base-expert2.ModelGraph.bin.txt: c2eacb66975f4117ddbb3ea51dad517792750ca9875ee4800e8ec010d9961cf0
+            smolvla-base-expert2.meta: 5390aafceb9f6703d679b6885d20cca4df3561c273ec10f793442dc9d14d0881
+            smolvla-base-expert2.sdag.bin: c6e87e4d55addc148e641b4563d2829d85652f9345abbcad14236b09182662db
+            weights.bin: 4dcfd674197f55325f77dcf1fea7342bc335a484b5569c1adece9108417b97a5
           board_status: supported
         - package: smolvla-base-expert3-a1000
           stage: expert3
           path: model/a1000/smolvla-base-expert3-a1000
           config: conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml
           benchmark: benchmarks/a1000/smolvla-base-expert3-a1000/policy.md
-          model_uid: 3486172110
+          model_uid: 3044820583
           inputs:
           - name: hid
             shape:
@@ -1343,7 +1343,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -1399,7 +1399,7 @@ models:
             - 5
             - 241
             - 64
-            dtype: INT8
+            dtype: INT16
             ctype: DEFAULT
             dorder: WHD
             pitch:
@@ -1436,13 +1436,13 @@ models:
             - 5
             - 1
           n_outputs: 1
-          size: 25323645
+          size: 51474588
           files:
-            smolvla-base-expert3.ModelGraph.bin: 8a5e36aadeb887f9ac5200dd8d03986b018e513ec31dfcf42df32122c712abea
-            smolvla-base-expert3.ModelGraph.bin.txt: 1bf1e13b764d7e63579fd9770c44e040953ea5df46a2588336e9af988bf3fd8f
-            smolvla-base-expert3.meta: 5281b12a64f830869c104981775570ebe63cac4b7ba5fd22b92cb6ebdf07e36f
-            smolvla-base-expert3.sdag.bin: 0cdd471db5c7fa7289b5d032045d2e5646acf14304506be303a1f592967be78e
-            weights.bin: 1c9f097e1b32ce211d21199a0cfaa7302ef1e02ad6bb07f37f205938328121ef
+            smolvla-base-expert3.ModelGraph.bin: 14dbdf812129f825692cd73a2036f0cc8193ef1c8ec053e7ddb7282e7c311352
+            smolvla-base-expert3.ModelGraph.bin.txt: e170f99882033cdcd90c4c712d4eb429bcfe5636d4e952755285f718066cb48f
+            smolvla-base-expert3.meta: 346d90cc0a104244e7f8239156055179b07384b5e842083ac14332e9850096d2
+            smolvla-base-expert3.sdag.bin: ed623036fdea9b511f8fd60a716e6b541fb91a38816eb5b667f30cca8e99df64
+            weights.bin: 9940bdf0dc3ea1e933f4c31ab270cb8ceddab327d33214104801097676223b42
           board_status: supported
       c1200:
         parts:

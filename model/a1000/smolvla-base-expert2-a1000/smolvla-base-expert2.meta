@@ -4,7 +4,7 @@
   "device": "A1000B0",
   "meta_fmt_ver": 0.5,
   "net_fw_commitid": "288cecf4",
-  "model_uid": 3441433864,
+  "model_uid": 1485975729,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,
@@ -156,7 +156,7 @@
       }
     },
     "tensor_5": {
-      "name": "rf_025_DMA_IN_000_ts",
+      "name": "rf_024_DMA_IN_000_ts",
       "tensor_name": "kt6",
       "merged_from_children": false,
       "children_tensors": [],
@@ -185,19 +185,19 @@
       }
     },
     "tensor_6": {
-      "name": "rf_007_DMA_IN_000_ts",
+      "name": "rf_012_DMA_IN_000_ts",
       "tensor_name": "v6",
       "merged_from_children": false,
       "children_tensors": [],
       "children_tensor_ch_nums": [],
       "dequant_scale_num": 1,
       "dequant_scale": [
-        0.0625
+        0.000244140625
       ],
       "ctype": "DEFAULT",
       "dorder": "WHD",
       "dim_len": 4,
-      "dtype": "INT8",
+      "dtype": "INT16",
       "Dim": {
         "size": [
           64,
@@ -214,7 +214,7 @@
       }
     },
     "tensor_7": {
-      "name": "rf_060_DMA_IN_000_ts",
+      "name": "rf_054_DMA_IN_000_ts",
       "tensor_name": "kt7",
       "merged_from_children": false,
       "children_tensors": [],
@@ -243,7 +243,7 @@
       }
     },
     "tensor_8": {
-      "name": "rf_067_DMA_IN_000_ts",
+      "name": "rf_061_DMA_IN_000_ts",
       "tensor_name": "v7",
       "merged_from_children": false,
       "children_tensors": [],
@@ -272,7 +272,7 @@
       }
     },
     "tensor_9": {
-      "name": "rf_101_DMA_IN_000_ts",
+      "name": "rf_092_DMA_IN_000_ts",
       "tensor_name": "kt8",
       "merged_from_children": false,
       "children_tensors": [],
@@ -301,19 +301,19 @@
       }
     },
     "tensor_10": {
-      "name": "rf_091_DMA_IN_000_ts",
+      "name": "rf_101_DMA_IN_000_ts",
       "tensor_name": "v8",
       "merged_from_children": false,
       "children_tensors": [],
       "children_tensor_ch_nums": [],
       "dequant_scale_num": 1,
       "dequant_scale": [
-        0.0625
+        0.000244140625
       ],
       "ctype": "DEFAULT",
       "dorder": "WHD",
       "dim_len": 4,
-      "dtype": "INT8",
+      "dtype": "INT16",
       "Dim": {
         "size": [
           64,
@@ -330,7 +330,7 @@
       }
     },
     "tensor_11": {
-      "name": "rf_141_DMA_IN_000_ts",
+      "name": "rf_126_DMA_IN_000_ts",
       "tensor_name": "kt9",
       "merged_from_children": false,
       "children_tensors": [],
@@ -359,7 +359,7 @@
       }
     },
     "tensor_12": {
-      "name": "rf_147_DMA_IN_000_ts",
+      "name": "rf_132_DMA_IN_000_ts",
       "tensor_name": "v9",
       "merged_from_children": false,
       "children_tensors": [],
@@ -388,7 +388,7 @@
       }
     },
     "tensor_13": {
-      "name": "rf_181_DMA_IN_000_ts",
+      "name": "rf_163_DMA_IN_000_ts",
       "tensor_name": "kt10",
       "merged_from_children": false,
       "children_tensors": [],
@@ -417,19 +417,19 @@
       }
     },
     "tensor_14": {
-      "name": "rf_171_DMA_IN_000_ts",
+      "name": "rf_172_DMA_IN_000_ts",
       "tensor_name": "v10",
       "merged_from_children": false,
       "children_tensors": [],
       "children_tensor_ch_nums": [],
       "dequant_scale_num": 1,
       "dequant_scale": [
-        0.0625
+        0.000244140625
       ],
       "ctype": "DEFAULT",
       "dorder": "WHD",
       "dim_len": 4,
-      "dtype": "INT8",
+      "dtype": "INT16",
       "Dim": {
         "size": [
           64,
@@ -446,7 +446,7 @@
       }
     },
     "tensor_15": {
-      "name": "rf_221_DMA_IN_000_ts",
+      "name": "rf_197_DMA_IN_000_ts",
       "tensor_name": "kt11",
       "merged_from_children": false,
       "children_tensors": [],
@@ -475,7 +475,7 @@
       }
     },
     "tensor_16": {
-      "name": "rf_227_DMA_IN_000_ts",
+      "name": "rf_203_DMA_IN_000_ts",
       "tensor_name": "v11",
       "merged_from_children": false,
       "children_tensors": [],
@@ -537,13 +537,13 @@
     }
   },
   "activation": {
-    "size": 33193984
+    "size": 34525184
   },
   "weight": {
-    "size": 37662528
+    "size": 76876032
   },
-  "task_num": 180,
+  "task_num": 186,
   "dag": {
-    "size": 4160
+    "size": 4928
   }
 }

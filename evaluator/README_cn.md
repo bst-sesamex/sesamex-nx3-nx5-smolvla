@@ -11,42 +11,55 @@
 
 ## NPU 推理基准
 
-2026-12-18 · libbsnnrt 0.13.0 · 固件 master-v8.0.0 · 自动选核。
+libbsnnrt 0.13.0 · 固件 master-v8.0.0 · 自动选核。
 
 | 板卡 | 系统 | 内核 | bstnpu 驱动 |
 |---|---|---|---|
 | NX-3000-D008-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
 | NX-5000-D016-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
-每组指 10 个子图各调用一次。完整双相机动作块需要 39 次子图调用。折算速率仅描述上述计算量。每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。每秒折算组数为 1000 除以时延（毫秒）。多段模型按每个包独立测得的时延各计一次后求和，未计入段间处理和重复调用。此值不能代表完整任务吞吐量。
-
-先独立探测两次调用的平均时延。低于 15 ms、15 至不足 80 ms、80 至不足 300 ms、300 ms 及以上分别使用 50、20、8、3 次。单包折算速率由工具使用未舍入时延计算。多包使用各段报告中的毫秒值相加。稳定性测试另行连续运行至少 5 秒，按执行状态统计调用次数。数字链接指向逐包报告。本次测试不验证精度。
-
 | 模型 | 包数 | NX-3000-D008-M (ms / 组/秒) | NX-5000-D016-M (ms / 组/秒) |
 |---|---:|---:|---:|
-| `smolvla-base` | 10 | 855.926 / 1.17 ([1](../benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) [2](../benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) [3](../benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) [4](../benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) [5](../benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) [6](../benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) [7](../benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) [8](../benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) [9](../benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) [10](../benchmarks/a1000/smolvla-base-expert3-a1000/policy.md)) | 1152.279 / 0.87 ([1](../benchmarks/c1200/smolvla-base-vision1-c1200/policy.md) [2](../benchmarks/c1200/smolvla-base-vision2-c1200/policy.md) [3](../benchmarks/c1200/smolvla-base-prefix1-c1200/policy.md) [4](../benchmarks/c1200/smolvla-base-prefix2-c1200/policy.md) [5](../benchmarks/c1200/smolvla-base-prefix3-c1200/policy.md) [6](../benchmarks/c1200/smolvla-base-prefix4-c1200/policy.md) [7](../benchmarks/c1200/smolvla-base-prefix5-c1200/policy.md) [8](../benchmarks/c1200/smolvla-base-expert1-c1200/policy.md) [9](../benchmarks/c1200/smolvla-base-expert2-c1200/policy.md) [10](../benchmarks/c1200/smolvla-base-expert3-c1200/policy.md)) |
+| `smolvla-base` | 10 | 1737.016 / 0.58 | 1153.517 / 0.87 |
 
-### 复测步骤
+每组按 10 个子图各调用一次折算。取 9 个稳态动作块中每个子图的单次调用耗时中位数（`per_part`），求和得到每组耗时。组/秒 = 1000 ÷ 每组耗时（毫秒）。
 
-在目标板安装 g++（C++17）、libbsnnrt 和 libbsrpc 开发文件。从仓库根目录在 Bash 中执行，按板卡选择一个平台。
+### 双相机端到端性能
+
+双相机输入、10 步去噪，共调用 NPU 39 次。首块单独计时，稳态取随仓 3 组样例各运行 3 次的平均值。计时从读取图像、状态和初始噪声开始，到输出反归一化动作结束。
+
+在板端仓库根目录执行
 
 ```bash
-CHIP=c1200  # NX-5000-D016-M: c1200, NX-3000-D008-M: a1000
-sh tools/bench/build.sh
-sh tools/verify.sh --chip "$CHIP" smolvla-base
-sh tools/benchmark.sh smolvla-base --chip "$CHIP"
+OPENBLAS_NUM_THREADS=1 python3 evaluator/benchmark_policy.py --backend native --output native.json
 ```
 
 ## 精度
 
-| 模型 | 评测集 | 指标 | FP32（ONNX Runtime） | NX-3000-D008-M (INT8) | NX-5000-D016-M (INT8) |
-|-|-|-|-:|-:|-:|
-| `smolvla-base` | sample_0 / 12-frame subset | Action cosine vs GT / FP32 | 1.000 | 0.9896 (MAE 7.97° vs GT) | 0.9866 (MAE 8.09° vs GT; 0.989 vs FP32) |
+`lerobot/svla_so100_pickplace` · 37 组双相机输入，10 步去噪。MAE 按 6 个反归一化动作通道计算，余弦相似度按归一化动作块计算并取平均值，越接近 1 表示与 FP32 的动作方向越一致。
 
-从仓库根目录查看评测参数。请按脚本说明准备独立评测数据，浮点参考与计分在主机执行，PyBSNN 推理在板端执行。
+| 平台 | 对 FP32 的 MAE ↓ | 对 FP32 的余弦相似度 ↑ | 对实录动作的 MAE ↓ |
+|-|-:|-:|-:|
+| NX-3000-D008-M | 2.8336 | 0.97694 | 15.7518 |
+| NX-5000-D016-M | 2.7832 | 0.97861 | 15.5435 |
+
+[评测记录](./results_heldout.json) 列出数据版本、帧号和随机种子。按脚本说明准备双相机数据 `DATA.npz`，使用随仓指令和 10 步去噪。
+
+在主机仓库根目录执行
 
 ```bash
-python3 evaluator/eval_heldout.py --help
+python3 evaluator/eval_heldout.py export --npz DATA.npz --data heldout
+python3 evaluator/eval_heldout.py float --data heldout --onnx conversion/assets --out eval_out
 ```
 
-`float` 与 `board` 应使用相同的输入。将板端输出复制到主机的同一结果目录，再运行 `compare`。
+将 `heldout/` 复制到板端仓库根目录，在板端执行
+
+```bash
+python3 evaluator/eval_heldout.py board --data heldout --out eval_out
+```
+
+将板端的 `eval_out/board_norm.npy` 复制回主机的 `eval_out/`，在主机执行
+
+```bash
+python3 evaluator/eval_heldout.py compare --data heldout --out eval_out
+```

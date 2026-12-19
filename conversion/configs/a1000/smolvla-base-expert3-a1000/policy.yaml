@@ -79,6 +79,7 @@ license_free: true
 net_batch_size: 1
 no_convert_channel_gather_to_conv: all
 no_convert_globalavgpool_to_conv: all
+no_convert_matmul_gemm_to_conv: all
 no_convert_prelu_to_conv_module: all
 no_convert_resize_to_conv: all
 no_convert_slice: all
@@ -118,4 +119,3 @@ stage:
   stage_name: code_compilation_stage
 - priority: 1500
   stage_name: userland_stage
-resume: false

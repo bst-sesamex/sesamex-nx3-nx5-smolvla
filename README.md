@@ -19,23 +19,35 @@ Training code is not part of this repository.
 ### Deployment notes
 
 - 10 NPU subgraphs executed sequentially with CPU data conversion and scheduling (`runtime/python/smolvla_bsnn.py`, `runtime/cpp/`): `vision1` + `vision2` (x2 cameras), `prefix1`..`prefix5` (x1), `expert1`..`expert3` (x10 denoising steps).
-- On NX-3000-D008-M (928 MiB CMA), `vision1` and `vision2` use equivalent 4D tiled 1×1 convolutions (`conversion/scripts/split_f2_matmul_onnx.py`). The C++ runtime in `runtime/cpp/` automatically loads the model in stages, with peak CMA usage of at most 0.65 GB.
+- The vision encoder, Prefix and Expert retain matrix multiplication on both platforms, with INT16 priority and per-channel weight quantization.
 
 ## Supported models
 
 | Model | Task | Input | Parts | NX-3000-D008-M (sets/s) | NX-5000-D016-M (sets/s) |
 |-|-|-|-:|-:|-:|
-| `smolvla-base` | Robotic policy | 1x768x32x32 | 10 | 1.17 ([1](benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) + [2](benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) + [3](benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) + [4](benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) + [5](benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) + [6](benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) + [7](benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) + [8](benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) + [9](benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) + [10](benchmarks/a1000/smolvla-base-expert3-a1000/policy.md)) | 0.87 ([1](benchmarks/c1200/smolvla-base-vision1-c1200/policy.md) + [2](benchmarks/c1200/smolvla-base-vision2-c1200/policy.md) + [3](benchmarks/c1200/smolvla-base-prefix1-c1200/policy.md) + [4](benchmarks/c1200/smolvla-base-prefix2-c1200/policy.md) + [5](benchmarks/c1200/smolvla-base-prefix3-c1200/policy.md) + [6](benchmarks/c1200/smolvla-base-prefix4-c1200/policy.md) + [7](benchmarks/c1200/smolvla-base-prefix5-c1200/policy.md) + [8](benchmarks/c1200/smolvla-base-expert1-c1200/policy.md) + [9](benchmarks/c1200/smolvla-base-expert2-c1200/policy.md) + [10](benchmarks/c1200/smolvla-base-expert3-c1200/policy.md)) |
+| `smolvla-base` | Robotic policy | 1x768x32x32 | 10 | 0.58 | 0.87 |
 
-The table counts each of the ten packages once. Generating one action chunk with two cameras and ten denoising steps requires 39 calls. The table does not time an action chunk.
+One set counts each of the ten subgraphs once. A full action chunk with two cameras and ten denoising steps takes 39 NPU calls.
 
-Each package runs with random inputs and batch size 1. After one warm-up, a monotonic clock on the board measures only `bsnn_run` and `bsnn_wait`. Input copies, explicit memory synchronization and CPU pre- and post-processing are excluded. Each of three rounds averages N calls. The reported latency is the median of the three round means. The equivalent rate is 1000 divided by latency in milliseconds. Single-package rates use the unrounded latency. Split-model sums use the displayed millisecond values. Stability is measured separately. For split models, each package contributes its independently measured latency once. This sum excludes inter-stage processing and repeated calls. It does not measure full task throughput. [Method](./evaluator/README.md)
+### Two-camera end-to-end performance (E2E)
+
+The native runner uses two camera inputs and ten denoising steps. Each action chunk contains 50 steps with six joint targets per step. Chunks per second measure the policy update rate. The robot controller determines the execution rate.
+
+| Platform | First chunk | Steady-state s/chunk | Chunks/s | Steady-state model loads/chunk |
+|---|---:|---:|---:|---:|
+| NX-3000-D008-M | 5.66 s | 4.603 | 0.217 | 2 |
+| NX-5000-D016-M | 3.02 s | 2.527 | 0.396 | 0 |
+
+NX-3000-D008-M keeps the five Prefix and three Expert stages resident and loads the two vision stages in turn. NX-5000-D016-M keeps all ten stages resident. Steady-state latency averages nine chunks and includes input reads, model loads, inference and action denormalization.
 
 ## Accuracy
 
-| Model | Dataset | Metric | FP32 (ONNX Runtime) | NX-3000-D008-M (INT8) | NX-5000-D016-M (INT8) |
-|-|-|-|-:|-:|-:|
-| `smolvla-base` | sample_0 / 12-frame subset | Action cosine vs GT / FP32 | 1.000 | 0.9896 (MAE 7.97° vs GT) | 0.9866 (MAE 8.09° vs GT; 0.989 vs FP32) |
+`lerobot/svla_so100_pickplace` · 37 paired camera inputs and 10 denoising steps. MAE uses all six denormalized action channels. Cosine similarity is averaged over normalized action chunks. Values closer to 1 indicate closer alignment with FP32 actions.
+
+| Platform | MAE vs FP32 ↓ | Cosine vs FP32 ↑ | MAE vs recorded actions ↓ |
+|-|-:|-:|-:|
+| NX-3000-D008-M | 2.8336 | 0.97694 | 15.7518 |
+| NX-5000-D016-M | 2.7832 | 0.97861 | 15.5435 |
 
 For the evaluation method, see [evaluator/README.md](./evaluator/README.md).
 
@@ -43,7 +55,7 @@ For the evaluation method, see [evaluator/README.md](./evaluator/README.md).
 
 | Platform | Model | Package directories (execution order) | Size | Config | Report |
 |-|-|-|-:|-|-|
-| NX-3000-D008-M | `smolvla-base` | `smolvla-base-vision1-a1000`, `smolvla-base-vision2-a1000`, `smolvla-base-prefix1-a1000`, `smolvla-base-prefix2-a1000`, `smolvla-base-prefix3-a1000`, `smolvla-base-prefix4-a1000`, `smolvla-base-prefix5-a1000`, `smolvla-base-expert1-a1000`, `smolvla-base-expert2-a1000`, `smolvla-base-expert3-a1000` | 360.0 MiB | [1](conversion/configs/a1000/smolvla-base-vision1-a1000/policy.yaml) [2](conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml) [3](conversion/configs/a1000/smolvla-base-prefix1-a1000/policy.yaml) [4](conversion/configs/a1000/smolvla-base-prefix2-a1000/policy.yaml) [5](conversion/configs/a1000/smolvla-base-prefix3-a1000/policy.yaml) [6](conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) [7](conversion/configs/a1000/smolvla-base-prefix5-a1000/policy.yaml) [8](conversion/configs/a1000/smolvla-base-expert1-a1000/policy.yaml) [9](conversion/configs/a1000/smolvla-base-expert2-a1000/policy.yaml) [10](conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml) | [1](benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) [2](benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) [3](benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) [4](benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) [5](benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) [6](benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) [7](benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) [8](benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) [9](benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) [10](benchmarks/a1000/smolvla-base-expert3-a1000/policy.md) |
+| NX-3000-D008-M | `smolvla-base` | `smolvla-base-vision1-a1000`, `smolvla-base-vision2-a1000`, `smolvla-base-prefix1-a1000`, `smolvla-base-prefix2-a1000`, `smolvla-base-prefix3-a1000`, `smolvla-base-prefix4-a1000`, `smolvla-base-prefix5-a1000`, `smolvla-base-expert1-a1000`, `smolvla-base-expert2-a1000`, `smolvla-base-expert3-a1000` | 828.8 MiB | [1](conversion/configs/a1000/smolvla-base-vision1-a1000/policy.yaml) [2](conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml) [3](conversion/configs/a1000/smolvla-base-prefix1-a1000/policy.yaml) [4](conversion/configs/a1000/smolvla-base-prefix2-a1000/policy.yaml) [5](conversion/configs/a1000/smolvla-base-prefix3-a1000/policy.yaml) [6](conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) [7](conversion/configs/a1000/smolvla-base-prefix5-a1000/policy.yaml) [8](conversion/configs/a1000/smolvla-base-expert1-a1000/policy.yaml) [9](conversion/configs/a1000/smolvla-base-expert2-a1000/policy.yaml) [10](conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml) | [1](benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) [2](benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) [3](benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) [4](benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) [5](benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) [6](benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) [7](benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) [8](benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) [9](benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) [10](benchmarks/a1000/smolvla-base-expert3-a1000/policy.md) |
 | NX-5000-D016-M | `smolvla-base` | `smolvla-base-vision1-c1200`, `smolvla-base-vision2-c1200`, `smolvla-base-prefix1-c1200`, `smolvla-base-prefix2-c1200`, `smolvla-base-prefix3-c1200`, `smolvla-base-prefix4-c1200`, `smolvla-base-prefix5-c1200`, `smolvla-base-expert1-c1200`, `smolvla-base-expert2-c1200`, `smolvla-base-expert3-c1200` | 826.1 MiB | [1](conversion/configs/c1200/smolvla-base-vision1-c1200/policy.yaml) [2](conversion/configs/c1200/smolvla-base-vision2-c1200/policy.yaml) [3](conversion/configs/c1200/smolvla-base-prefix1-c1200/policy.yaml) [4](conversion/configs/c1200/smolvla-base-prefix2-c1200/policy.yaml) [5](conversion/configs/c1200/smolvla-base-prefix3-c1200/policy.yaml) [6](conversion/configs/c1200/smolvla-base-prefix4-c1200/policy.yaml) [7](conversion/configs/c1200/smolvla-base-prefix5-c1200/policy.yaml) [8](conversion/configs/c1200/smolvla-base-expert1-c1200/policy.yaml) [9](conversion/configs/c1200/smolvla-base-expert2-c1200/policy.yaml) [10](conversion/configs/c1200/smolvla-base-expert3-c1200/policy.yaml) | [1](benchmarks/c1200/smolvla-base-vision1-c1200/policy.md) [2](benchmarks/c1200/smolvla-base-vision2-c1200/policy.md) [3](benchmarks/c1200/smolvla-base-prefix1-c1200/policy.md) [4](benchmarks/c1200/smolvla-base-prefix2-c1200/policy.md) [5](benchmarks/c1200/smolvla-base-prefix3-c1200/policy.md) [6](benchmarks/c1200/smolvla-base-prefix4-c1200/policy.md) [7](benchmarks/c1200/smolvla-base-prefix5-c1200/policy.md) [8](benchmarks/c1200/smolvla-base-expert1-c1200/policy.md) [9](benchmarks/c1200/smolvla-base-expert2-c1200/policy.md) [10](benchmarks/c1200/smolvla-base-expert3-c1200/policy.md) |
 
 The model packages are stored in this repository under `model/<chip>/<package>/` and can be used on the board right after cloning. Run `sh tools/verify.sh --chip <chip> <model>` to check every file against the SHA256 in `manifest.yaml`.
@@ -66,7 +78,7 @@ The model packages are stored in this repository under `model/<chip>/<package>/`
 
 ## Quick start
 
-Requirements on the board: libbsnnrt 0.13.0 with PyBSNN, Python 3 with numpy, opencv-python and PyYAML, and g++ / CMake for the C++ sample.
+Install libbsnnrt 0.13.0, PyBSNN, Python 3, NumPy, OpenCV and PyYAML on the board. The end-to-end benchmark also requires g++ with C++17 support.
 
 Check the board installation with `python3 -c "import pybsnn"`. To install PyBSNN, obtain a wheel matching the board image, Python ABI and libbsnnrt from the corresponding SDK release. Copy it to the board. The repository does not include a wheel.
 
@@ -83,21 +95,25 @@ CHIP=c1200
 python3 tools/zoo.py list
 sh tools/verify.sh --chip "$CHIP" smolvla-base
 sh tools/run.sh smolvla-base --chip "$CHIP"
-sh tools/benchmark.sh smolvla-base --chip "$CHIP"
-
+OPENBLAS_NUM_THREADS=1 python3 evaluator/benchmark_policy.py --backend native --output native.json
 ```
 
-The commands above exercise each NPU package. A complete policy run also needs matching `embed_tokens_bf16.bin`, `state_proj_w.bin` and `state_proj_b.bin` under `model/cpu/`. Python also needs `tokenizer.json`. These four files are not included. Skip the following examples until the matching files are available.
+The Python demo uses the bundled camera images and the prompt “Pick up the cube and place it in the box.” It saves the 50×6 action sequence to `runtime/python/actions.txt`.
 
 ```bash
-CHIP=c1200  # a1000 on NX-3000-D008-M
-# Python sample (PyBSNN)
-(cd runtime/python && python3 pybsnn_demo.py)
+(cd runtime/python && python3 pybsnn_demo.py --dump actions.txt)
 
-# C++ sample (native build on the board)
+# C++ requires the three CPU weight files described below
+CHIP=c1200  # a1000 on NX-3000-D008-M
 cmake -S runtime/cpp -B "runtime/cpp/build-$CHIP" -DCMAKE_BUILD_TYPE=Release
 cmake --build "runtime/cpp/build-$CHIP" -j2
 (cd runtime/cpp && bash run_demo.sh "$CHIP")
+```
+
+`test_data/prompt_policy.npz` contains 12 BF16 token rows selected by `prompt_ids.txt` and the FP32 state projection weight and bias, extracted and repackaged from [lerobot/smolvla_base](https://huggingface.co/lerobot/smolvla_base/tree/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6) under [Apache-2.0](./test_data/LICENSE-Apache-2.0.txt). To export full CPU weights from the same checkpoint, run the command below at the repository root. It produces `embed_tokens_bf16.bin`, `state_proj_w.bin` and `state_proj_b.bin` for C++. For a custom Python prompt, also put the matching `tokenizer.json` there and use `--cpu-assets ../../model/cpu --prompt "…"` from `runtime/python`.
+
+```bash
+python3 conversion/scripts/prepare_cpu_assets.py model.safetensors model/cpu
 ```
 
 To compile the models yourself, see [conversion/README.md](./conversion/README.md).

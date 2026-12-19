@@ -64,15 +64,14 @@ def sample_actions(run, cfg, imgs, cam_valid, lang_ids, lang_mask, state, noise,
     """imgs: list of 3 [1,3,512,512] float arrays in [-1,1] (invalid cameras: any array, e.g. all -1).
     cfg: dict(parts=..)  describes the parts: vision parts list, prefix parts, expert parts (see pipeline spec).
     Returns normalised padded actions [1,50,32]."""
-    img_embs = []
-    for i in range(NC):
-        if cam_valid[i]:
-            x = patchify(imgs[i])
-            for p in cfg["vision"]:
-                x = run(p["name"], {p["in"]: x})[p["out"]]
-        else:
-            x = np.zeros((1, NTOK, HID), np.float32)   # empty slot, masked (bias -100) for every valid token
-        img_embs.append(x)
+    # Keep a vision stage loaded for both cameras before switching weights.
+    img_embs = [patchify(imgs[i]) if cam_valid[i] else np.zeros((1, NTOK, HID), np.float32)
+                for i in range(NC)]
+    for part in cfg["vision"]:
+        for i in range(NC):
+            if cam_valid[i]:
+                out = run(part["name"], {part["in"]: img_embs[i]})
+                img_embs[i] = out[part["out"]].copy()
     embs = build_embs(img_embs, lang_ids, tables["embed"], state, tables["state_w"], tables["state_b"])
     mk = build_masks(cam_valid, lang_mask)
     # two residual streams: image tokens / prompt+state tokens (separate INT16 scales on the NPU)

@@ -4,7 +4,7 @@
   "device": "A1000B0",
   "meta_fmt_ver": 0.5,
   "net_fw_commitid": "288cecf4",
-  "model_uid": 3936362306,
+  "model_uid": 936872343,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,
@@ -73,13 +73,13 @@
     }
   },
   "activation": {
-    "size": 627572736
+    "size": 56623104
   },
   "weight": {
-    "size": 54864768
+    "size": 172497792
   },
-  "task_num": 122,
+  "task_num": 182,
   "dag": {
-    "size": 2304
+    "size": 4544
   }
 }

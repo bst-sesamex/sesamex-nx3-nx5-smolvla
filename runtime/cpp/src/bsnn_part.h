@@ -44,6 +44,8 @@ class BsnnPart {
     for (int i = 0; i < ni; ++i) {
       TensorIO t = make(ia[i], shapes);
       if (!t.mem || !ok(bsnn_set_input_mem(ctx_, i, 0, t.mem), "set input")) return;
+      // Clear input padding only. The device owns the output buffers until sync.
+      if (!shapes.empty()) std::memset(t.mem->va, 0, ia[i].size);
       in_[t.name] = in_order_.size();
       in_order_.push_back(t);
     }
@@ -77,6 +79,11 @@ class BsnnPart {
              && take_dataunit();
     return valid_;
   }
+  bool clear_scratch() {
+    if (!internal_ || !internal_->va) return false;
+    std::memset(internal_->va, 0, internal_size_);
+    return ok(bsnn_mem_sync(ctx_, internal_, BSNN_MEM_SYNC_TO_DEVICE), "clear scratch");
+  }
   bool take_dataunit() {
     du_ = bsnn_get_dataunit(ctx_);
     return du_ != nullptr;
@@ -109,9 +116,16 @@ class BsnnPart {
     ++slow_copies_;
     return true;
   }
-  bool run() {
-    for (auto& t : in_order_)
+  // The Python bridge binds packed tensors directly, without ONNX conversion.
+  const TensorIO& tensor(bool input, size_t i) const {
+    return (input ? in_order_ : out_order_).at(i);
+  }
+  bool run(uint64_t dirty = UINT64_MAX) {
+    for (size_t i = 0; i < in_order_.size(); ++i) {
+      if (i < 64 && !(dirty & (uint64_t{1} << i))) continue;
+      auto& t = in_order_[i];
       if (!ok(bsnn_mem_sync(ctx_, t.mem, BSNN_MEM_SYNC_TO_DEVICE), "sync in")) return false;
+    }
     bsnn_infer inf{};
     inf.timeout_ms = 10000;
     inf.dataunit = du_;
@@ -134,6 +148,10 @@ class BsnnPart {
     t.scale = (a.quant && a.quant->quantized && a.quant->channel_count > 0) ? a.quant->quant_infos[0].scale : 1.f;
     t.esize = (a.dtype == BSNN_TENSOR_INT16 || a.dtype == BSNN_TENSOR_UINT16 || a.dtype == BSNN_TENSOR_FP16) ? 2
               : (a.dtype == BSNN_TENSOR_INT32 || a.dtype == BSNN_TENSOR_FP32) ? 4 : 1;
+    if (shapes.empty()) {
+      t.mem = bsnn_mem_create(ctx_, a.size);
+      return t;
+    }
     auto it = shapes.find(t.name);
     if (it == shapes.end()) {
       std::cerr << meta_ << ": no shape for tensor " << t.name << std::endl;
@@ -143,7 +161,6 @@ class BsnnPart {
     s.insert(s.end(), it->second.begin(), it->second.end());
     t.dhw = {s[s.size() - 3], s[s.size() - 2], s[s.size() - 1]};
     t.mem = bsnn_mem_create(ctx_, a.size);
-    if (t.mem) std::memset(t.mem->va, 0, a.size);
     return t;
   }
   static bool same_layout(const TensorIO& a, const TensorIO& b) {

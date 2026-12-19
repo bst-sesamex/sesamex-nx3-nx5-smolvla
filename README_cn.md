@@ -19,23 +19,35 @@
 ### 部署说明
 
 - CPU 负责数据转换和调度，10 个 NPU 子图依次执行：`vision1` + `vision2`（2 路相机各 1 次）、`prefix1`..`prefix5`（1 次）、`expert1`..`expert3`（10 步流匹配去噪）。
-- NX-3000-D008-M（928 MiB CMA）上的 `vision1` 和 `vision2` 使用等价的四维分块 1×1 卷积（`conversion/scripts/split_f2_matmul_onnx.py`）。`runtime/cpp/` 自动按段加载模型，CMA 峰值不超过 0.65 GB。
+- 两个平台的视觉编码器、Prefix 和 Expert 均保留矩阵乘法，优先使用 INT16，权重按通道量化。
 
 ## 支持的模型
 
 | 模型 | 任务 | 输入 | 段数 | NX-3000-D008-M (组/秒) | NX-5000-D016-M (组/秒) |
 |-|-|-|-:|-:|-:|
-| `smolvla-base` | 具身/运控策略 | 1x768x32x32 | 10 | 1.17 ([1](benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) + [2](benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) + [3](benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) + [4](benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) + [5](benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) + [6](benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) + [7](benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) + [8](benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) + [9](benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) + [10](benchmarks/a1000/smolvla-base-expert3-a1000/policy.md)) | 0.87 ([1](benchmarks/c1200/smolvla-base-vision1-c1200/policy.md) + [2](benchmarks/c1200/smolvla-base-vision2-c1200/policy.md) + [3](benchmarks/c1200/smolvla-base-prefix1-c1200/policy.md) + [4](benchmarks/c1200/smolvla-base-prefix2-c1200/policy.md) + [5](benchmarks/c1200/smolvla-base-prefix3-c1200/policy.md) + [6](benchmarks/c1200/smolvla-base-prefix4-c1200/policy.md) + [7](benchmarks/c1200/smolvla-base-prefix5-c1200/policy.md) + [8](benchmarks/c1200/smolvla-base-expert1-c1200/policy.md) + [9](benchmarks/c1200/smolvla-base-expert2-c1200/policy.md) + [10](benchmarks/c1200/smolvla-base-expert3-c1200/policy.md)) |
+| `smolvla-base` | 具身/运控策略 | 1x768x32x32 | 10 | 0.58 | 0.87 |
 
-表中速度按 10 个包各执行一次换算。双相机、10 步去噪生成一个动作块需要 39 次调用，表中未测动作块生成时间。
+每组按 10 个子图各执行一次折算。双相机、10 步去噪的完整动作块需要 39 次 NPU 调用。
 
-每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。每秒折算组数为 1000 除以时延（毫秒）。单包速率采用工具未舍入的时延换算，分段合计采用报告中各段的毫秒值。稳定性测试独立计数。多段模型按每个包独立测得的时延各计一次后求和，未计入段间处理和重复调用。此值不能代表完整任务吞吐量。 [测试方法](./evaluator/README_cn.md)
+### 双相机端到端性能（E2E）
+
+使用原生后端，双相机输入，去噪 10 步。每个动作块包含 50 步，每步输出 6 个关节目标。每秒动作块数表示策略更新速度，机械臂控制频率由执行端决定。
+
+| 平台 | 首块耗时 | 稳态耗时（秒/块） | 吞吐量（块/秒） | 稳态模型加载次数/块 |
+|---|---:|---:|---:|---:|
+| NX-3000-D008-M | 5.66 秒 | 4.603 | 0.217 | 2 |
+| NX-5000-D016-M | 3.02 秒 | 2.527 | 0.396 | 0 |
+
+NX-3000-D008-M 常驻 5 段 Prefix 和 3 段 Expert，两段视觉编码器轮换加载。NX-5000-D016-M 常驻全部 10 个子图。稳态耗时为 9 个动作块的平均值，包含输入读取、模型加载、推理和动作反归一化。
 
 ## 精度
 
-| 模型 | 评测集 | 指标 | FP32（ONNX Runtime） | NX-3000-D008-M (INT8) | NX-5000-D016-M (INT8) |
-|-|-|-|-:|-:|-:|
-| `smolvla-base` | sample_0 / 12-frame subset | Action cosine vs GT / FP32 | 1.000 | 0.9896 (MAE 7.97° vs GT) | 0.9866 (MAE 8.09° vs GT; 0.989 vs FP32) |
+`lerobot/svla_so100_pickplace` · 37 组双相机输入，10 步去噪。MAE 按 6 个反归一化动作通道计算，余弦相似度按归一化动作块计算并取平均值，越接近 1 表示与 FP32 的动作方向越一致。
+
+| 平台 | 对 FP32 的 MAE ↓ | 对 FP32 的余弦相似度 ↑ | 对实录动作的 MAE ↓ |
+|-|-:|-:|-:|
+| NX-3000-D008-M | 2.8336 | 0.97694 | 15.7518 |
+| NX-5000-D016-M | 2.7832 | 0.97861 | 15.5435 |
 
 评测方法见 [evaluator/README_cn.md](./evaluator/README_cn.md)。
 
@@ -43,7 +55,7 @@
 
 | 平台 | 模型 | 包目录（按执行顺序） | 大小 | 编译配置 | 测试报告 |
 |-|-|-|-:|-|-|
-| NX-3000-D008-M | `smolvla-base` | `smolvla-base-vision1-a1000`, `smolvla-base-vision2-a1000`, `smolvla-base-prefix1-a1000`, `smolvla-base-prefix2-a1000`, `smolvla-base-prefix3-a1000`, `smolvla-base-prefix4-a1000`, `smolvla-base-prefix5-a1000`, `smolvla-base-expert1-a1000`, `smolvla-base-expert2-a1000`, `smolvla-base-expert3-a1000` | 360.0 MiB | [1](conversion/configs/a1000/smolvla-base-vision1-a1000/policy.yaml) [2](conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml) [3](conversion/configs/a1000/smolvla-base-prefix1-a1000/policy.yaml) [4](conversion/configs/a1000/smolvla-base-prefix2-a1000/policy.yaml) [5](conversion/configs/a1000/smolvla-base-prefix3-a1000/policy.yaml) [6](conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) [7](conversion/configs/a1000/smolvla-base-prefix5-a1000/policy.yaml) [8](conversion/configs/a1000/smolvla-base-expert1-a1000/policy.yaml) [9](conversion/configs/a1000/smolvla-base-expert2-a1000/policy.yaml) [10](conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml) | [1](benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) [2](benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) [3](benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) [4](benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) [5](benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) [6](benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) [7](benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) [8](benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) [9](benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) [10](benchmarks/a1000/smolvla-base-expert3-a1000/policy.md) |
+| NX-3000-D008-M | `smolvla-base` | `smolvla-base-vision1-a1000`, `smolvla-base-vision2-a1000`, `smolvla-base-prefix1-a1000`, `smolvla-base-prefix2-a1000`, `smolvla-base-prefix3-a1000`, `smolvla-base-prefix4-a1000`, `smolvla-base-prefix5-a1000`, `smolvla-base-expert1-a1000`, `smolvla-base-expert2-a1000`, `smolvla-base-expert3-a1000` | 828.8 MiB | [1](conversion/configs/a1000/smolvla-base-vision1-a1000/policy.yaml) [2](conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml) [3](conversion/configs/a1000/smolvla-base-prefix1-a1000/policy.yaml) [4](conversion/configs/a1000/smolvla-base-prefix2-a1000/policy.yaml) [5](conversion/configs/a1000/smolvla-base-prefix3-a1000/policy.yaml) [6](conversion/configs/a1000/smolvla-base-prefix4-a1000/policy.yaml) [7](conversion/configs/a1000/smolvla-base-prefix5-a1000/policy.yaml) [8](conversion/configs/a1000/smolvla-base-expert1-a1000/policy.yaml) [9](conversion/configs/a1000/smolvla-base-expert2-a1000/policy.yaml) [10](conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml) | [1](benchmarks/a1000/smolvla-base-vision1-a1000/policy.md) [2](benchmarks/a1000/smolvla-base-vision2-a1000/policy.md) [3](benchmarks/a1000/smolvla-base-prefix1-a1000/policy.md) [4](benchmarks/a1000/smolvla-base-prefix2-a1000/policy.md) [5](benchmarks/a1000/smolvla-base-prefix3-a1000/policy.md) [6](benchmarks/a1000/smolvla-base-prefix4-a1000/policy.md) [7](benchmarks/a1000/smolvla-base-prefix5-a1000/policy.md) [8](benchmarks/a1000/smolvla-base-expert1-a1000/policy.md) [9](benchmarks/a1000/smolvla-base-expert2-a1000/policy.md) [10](benchmarks/a1000/smolvla-base-expert3-a1000/policy.md) |
 | NX-5000-D016-M | `smolvla-base` | `smolvla-base-vision1-c1200`, `smolvla-base-vision2-c1200`, `smolvla-base-prefix1-c1200`, `smolvla-base-prefix2-c1200`, `smolvla-base-prefix3-c1200`, `smolvla-base-prefix4-c1200`, `smolvla-base-prefix5-c1200`, `smolvla-base-expert1-c1200`, `smolvla-base-expert2-c1200`, `smolvla-base-expert3-c1200` | 826.1 MiB | [1](conversion/configs/c1200/smolvla-base-vision1-c1200/policy.yaml) [2](conversion/configs/c1200/smolvla-base-vision2-c1200/policy.yaml) [3](conversion/configs/c1200/smolvla-base-prefix1-c1200/policy.yaml) [4](conversion/configs/c1200/smolvla-base-prefix2-c1200/policy.yaml) [5](conversion/configs/c1200/smolvla-base-prefix3-c1200/policy.yaml) [6](conversion/configs/c1200/smolvla-base-prefix4-c1200/policy.yaml) [7](conversion/configs/c1200/smolvla-base-prefix5-c1200/policy.yaml) [8](conversion/configs/c1200/smolvla-base-expert1-c1200/policy.yaml) [9](conversion/configs/c1200/smolvla-base-expert2-c1200/policy.yaml) [10](conversion/configs/c1200/smolvla-base-expert3-c1200/policy.yaml) | [1](benchmarks/c1200/smolvla-base-vision1-c1200/policy.md) [2](benchmarks/c1200/smolvla-base-vision2-c1200/policy.md) [3](benchmarks/c1200/smolvla-base-prefix1-c1200/policy.md) [4](benchmarks/c1200/smolvla-base-prefix2-c1200/policy.md) [5](benchmarks/c1200/smolvla-base-prefix3-c1200/policy.md) [6](benchmarks/c1200/smolvla-base-prefix4-c1200/policy.md) [7](benchmarks/c1200/smolvla-base-prefix5-c1200/policy.md) [8](benchmarks/c1200/smolvla-base-expert1-c1200/policy.md) [9](benchmarks/c1200/smolvla-base-expert2-c1200/policy.md) [10](benchmarks/c1200/smolvla-base-expert3-c1200/policy.md) |
 
 模型包在本仓库 `model/<芯片>/<包目录>/` 下，克隆后可直接在板端使用。执行 `sh tools/verify.sh --chip <芯片> <模型>` 按 `manifest.yaml` 校验每个文件的 SHA256。
@@ -66,7 +78,7 @@
 
 ## 快速开始
 
-板端需要：libbsnnrt 0.13.0 与 PyBSNN，Python 3 及 numpy、opencv-python、PyYAML，C++ 示例需要 g++ / CMake。
+板端需安装 libbsnnrt 0.13.0、PyBSNN、Python 3、NumPy、OpenCV 和 PyYAML。复测端到端性能还需 g++（支持 C++17）。
 
 在板端执行 `python3 -c "import pybsnn"` 检查依赖。若未安装，请从目标板系统镜像配套的 SDK 发布包获取匹配 Python ABI 和 libbsnnrt 的 wheel，复制到板端后执行以下命令。仓库不含 wheel。
 
@@ -83,21 +95,25 @@ CHIP=c1200
 python3 tools/zoo.py list
 sh tools/verify.sh --chip "$CHIP" smolvla-base
 sh tools/run.sh smolvla-base --chip "$CHIP"
-sh tools/benchmark.sh smolvla-base --chip "$CHIP"
-
+OPENBLAS_NUM_THREADS=1 python3 evaluator/benchmark_policy.py --backend native --output native.json
 ```
 
-上面的命令逐包验证 NPU 执行。完整动作示例还需要在 `model/cpu/` 放置匹配的 `embed_tokens_bf16.bin`、`state_proj_w.bin`、`state_proj_b.bin`，Python 还需 `tokenizer.json`。本仓库未随附这四个文件，未取得配套文件时请跳过以下示例。
+Python 示例使用随仓的双相机图像和指令 “Pick up the cube and place it in the box.”，将 50×6 动作序列保存到 `runtime/python/actions.txt`。
 
 ```bash
-CHIP=c1200  # a1000 on NX-3000-D008-M
-# Python 示例（PyBSNN）
-(cd runtime/python && python3 pybsnn_demo.py)
+(cd runtime/python && python3 pybsnn_demo.py --dump actions.txt)
 
-# C++ 示例（板端原生编译）
+# C++ 需要下文所列三个 CPU 权重文件
+CHIP=c1200  # a1000 on NX-3000-D008-M
 cmake -S runtime/cpp -B "runtime/cpp/build-$CHIP" -DCMAKE_BUILD_TYPE=Release
 cmake --build "runtime/cpp/build-$CHIP" -j2
 (cd runtime/cpp && bash run_demo.sh "$CHIP")
+```
+
+`test_data/prompt_policy.npz` 从 [lerobot/smolvla_base](https://huggingface.co/lerobot/smolvla_base/tree/5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6) 中提取并重新打包了 `prompt_ids.txt` 所需的 12 行 BF16 词向量及 FP32 状态投影权重、偏置，遵循 [Apache-2.0](./test_data/LICENSE-Apache-2.0.txt)。如需导出完整 CPU 权重，在仓库根目录用同一版本的模型文件执行下列命令。C++ 需要生成的 `embed_tokens_bf16.bin`、`state_proj_w.bin` 和 `state_proj_b.bin`。Python 自定义指令还需补入匹配的 `tokenizer.json`，在 `runtime/python` 下追加 `--cpu-assets ../../model/cpu --prompt "…"`。
+
+```bash
+python3 conversion/scripts/prepare_cpu_assets.py model.safetensors model/cpu
 ```
 
 自行编译模型请参考 [conversion/README_cn.md](./conversion/README_cn.md)。

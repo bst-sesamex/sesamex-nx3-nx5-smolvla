@@ -1,6 +1,6 @@
 #pragma once
-// SmolVLA CPU glue + chaining of the 8 NPU parts (same math as runtime/python/smolvla_glue.py):
-// vision1 -> vision2 per camera; prefix1..3 (KV cache); 10 Euler steps of expert1..3.
+// SmolVLA CPU glue + chaining of the 10 NPU parts (same math as runtime/python/smolvla_glue.py):
+// vision1 -> vision2 per camera; prefix1..5 (KV cache); 10 Euler steps of expert1..3.
 #include <opencv2/opencv.hpp>
 
 #include <chrono>
@@ -65,12 +65,6 @@ class Pipeline {
       const std::string tail = (pos == std::string::npos) ? mr : mr.substr(pos + 1);
       resolved_chip = (tail == "a1000" || tail == "c1200") ? tail : "c1200";
     }
-    model_root_ = model_root;
-    chip_ = resolved_chip;
-    // A1000B0 单段 vision1/2 激活缓冲约 0.58 GB，若 10 子图全常驻会超出 Kalos 928 MiB CMA 上限；
-    // 因此在 a1000 上自动启用分阶段按需加载（vision1 -> vision2 -> 常驻 prefix1..5 + expert1..3），峰值 <= 0.63 GB。
-    staged_vision_ = (resolved_chip == "a1000");
-
     const std::vector<std::pair<std::string, std::vector<std::pair<int, int>>>> split = {
         {"vision", {{0, 6}, {6, 12}}}, {"prefix", {{0, 3}, {3, 6}, {6, 9}, {9, 12}, {12, 16}}}, {"expert", {{0, 6}, {6, 12}, {12, 16}}}};
     for (auto& k : split) {
@@ -83,12 +77,11 @@ class Pipeline {
         order_[k.first].push_back(n);
       }
     }
-    if (!staged_vision_) {
-      // C1200 路径：全部 10 子图常驻并共享单块内部激活缓冲
-      if (!load_group({"vision", "prefix", "expert"})) return false;
-    } else {
-      std::cout << "staged CMA mode enabled for " << resolved_chip
-                << " (vision1/2 loaded sequentially, prefix1-5 + expert1-3 resident)" << std::endl;
+    stage_vision_ = resolved_chip == "a1000";
+    if (stage_vision_) {
+      if (!load_group({"prefix", "expert"})) return false;
+    } else if (!load_group({"vision", "prefix", "expert"})) {
+      return false;
     }
     // CPU tables: bf16 token embedding [49280,960], state_proj W [960,32] / b [960] float32 little-endian
     if (!read_file(cpu_dir + "/embed_tokens_bf16.bin", embed_) || !read_file(cpu_dir + "/state_proj_w.bin", sw_) ||
@@ -107,37 +100,23 @@ class Pipeline {
     const auto t0 = clk::now();
     // ---- vision (2 cameras valid, 3rd slot empty) ----
     std::vector<float> embs(static_cast<size_t>(S) * HID, 0.f), f;
-    if (staged_vision_) {
-      // 释放上一帧尾部子图，按需加载 vision1 跑完 2 路相机后释放，再加载 vision2 跑完 2 路相机后释放
-      release_parts();
-      std::vector<std::vector<float>> patches(2), hids(2);
-      for (int c = 0; c < 2; ++c) preprocess(bgr[c], patches[c]);
-      {
-        const std::string& v1n = order_["vision"][0];
-        auto v1 = std::make_unique<BsnnPart>(meta_paths_.at(v1n), part_shapes_.at(v1n));
-        if (!v1->loaded() || !v1->create_internal(v1->internal_size())) return false;
-        for (int c = 0; c < 2; ++c) {
-          v1->set_input("patches", patches[c].data());
-          auto t = clk::now();
-          if (!v1->run()) return false;
-          tm.npu[v1n].push_back(ms(t));
-          v1->read_output("hid_out", hids[c]);
+    // On NX3000, process both cameras before releasing each vision stage.
+    if (stage_vision_) {
+      std::vector<std::vector<float>> features(2);
+      for (int c = 0; c < 2; ++c) preprocess(bgr[c], features[c]);
+      for (size_t i = 0; i < order_["vision"].size(); ++i) {
+        const auto& name = order_["vision"][i];
+        BsnnPart part(meta_paths_.at(name), part_shapes_.at(name));
+        if (!part.loaded() || part.internal_size() > parts_.at(owner_)->internal_size() ||
+            !part.attach_internal(shared_)) return false;
+        for (auto& data : features) {
+          part.set_input(i == 0 ? "patches" : "hid", data.data());
+          if (!timed_run(name, tm, part)) return false;
+          part.read_output(i + 1 == order_["vision"].size() ? "img_emb" : "hid_out", data);
         }
       }
-      {
-        const std::string& v2n = order_["vision"][1];
-        auto v2 = std::make_unique<BsnnPart>(meta_paths_.at(v2n), part_shapes_.at(v2n));
-        if (!v2->loaded() || !v2->create_internal(v2->internal_size())) return false;
-        for (int c = 0; c < 2; ++c) {
-          v2->set_input("hid", hids[c].data());
-          auto t = clk::now();
-          if (!v2->run()) return false;
-          tm.npu[v2n].push_back(ms(t));
-          v2->read_output("img_emb", f);
-          std::copy(f.begin(), f.end(), embs.begin() + static_cast<size_t>(c) * NTOK * HID);
-        }
-      }
-      if (!load_group({"prefix", "expert"})) return false;
+      for (int c = 0; c < 2; ++c)
+        std::copy(features[c].begin(), features[c].end(), embs.begin() + static_cast<size_t>(c) * NTOK * HID);
     } else {
       for (int c = 0; c < 2; ++c) {
         std::vector<float> patches;
@@ -263,8 +242,11 @@ class Pipeline {
     return *parts_.at(order_["prefix"].back());
   }
   bool timed_run(const std::string& n, Timings& tm) {
+    return timed_run(n, tm, *parts_.at(n));
+  }
+  bool timed_run(const std::string& n, Timings& tm, BsnnPart& part) {
     auto t = std::chrono::steady_clock::now();
-    const bool r = parts_.at(n)->run();
+    const bool r = part.run();
     tm.npu[n].push_back(std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count());
     return r;
   }
@@ -322,8 +304,8 @@ class Pipeline {
 
   std::map<std::string, std::unique_ptr<BsnnPart>> parts_;
   std::string owner_;
-  std::string model_root_, chip_;
-  bool staged_vision_ = false;
+  bool stage_vision_ = false;
+  BSNN_MEM shared_ = nullptr;  // owned by parts_.at(owner_)
   std::map<std::string, std::string> meta_paths_;
   std::map<std::string, Shapes> part_shapes_;
 
@@ -332,6 +314,7 @@ class Pipeline {
       if (p.first != owner_) p.second.reset();
     parts_.clear();
     owner_.clear();
+    shared_ = nullptr;
   }
 
   bool load_group(const std::vector<std::string>& groups) {
@@ -346,13 +329,11 @@ class Pipeline {
     size_t mx = 0;
     for (auto& p : parts_)
       if (p.second->internal_size() > mx) { mx = p.second->internal_size(); owner_ = p.first; }
-    BSNN_MEM base = parts_.at(owner_)->create_internal(mx);
-    if (!base) return false;
+    shared_ = parts_.at(owner_)->create_internal(mx);
+    if (!shared_ || !parts_.at(owner_)->valid()) return false;
     for (auto& p : parts_)
-      if (p.first != owner_ && !p.second->attach_internal(base)) return false;
-    if (!staged_vision_) {
-      std::cout << "shared internal buffer " << mx / 1048576.0 << " MB (owner " << owner_ << ")" << std::endl;
-    }
+      if (p.first != owner_ && !p.second->attach_internal(shared_)) return false;
+    std::cout << "shared internal buffer " << mx / 1048576.0 << " MB (owner " << owner_ << ")" << std::endl;
     return true;
   }
 

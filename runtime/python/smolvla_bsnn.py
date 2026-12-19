@@ -58,43 +58,44 @@ def pack(x, t):
 
 
 def unpack(y, t, shape):
-    """PyBSNN float output -> array of ONNX shape.
-    PyBSNN returns de-quantised outputs without pitch padding in H,W,D order (D fastest) whatever the .meta dorder
-    (checked on the board: prefix kt1 [1,5,64,241] equals ref_output (D,H,W) transposed to (H,W,D))."""
+    """Restore ONNX dimensions from the native PyBSNN output layout."""
     D, H, W = _dhw(shape)
-    p = t["Dim"]["pitch"]
-    y = np.asarray(y, np.float32).reshape(-1)
-    if y.size == D * H * W:
-        return y.reshape(H, W, D).transpose(2, 0, 1).reshape(shape)
+    y = np.asarray(y, np.float32)
+    if y.shape == (H, W, D) and y.shape != (D, H, W):
+        return y.transpose(2, 0, 1).reshape(shape)
+    # Compact WHD outputs already have channel-first order. Some bindings
+    # expose a flat buffer or retain the row pitch.
+    p = t["Dim"]["pitch"] if y.size != D * H * W else t["Dim"]["size"]
     if t["dorder"] == "WHD":
         return y.reshape(p[2], p[1], p[0])[:D, :H, :W].reshape(shape)
     if t["dorder"] == "DWH":
-        if y.size == D * H * W:
-            return y.reshape(H, W, D).transpose(2, 0, 1).reshape(shape)
         return y.reshape(p[2], p[1], p[0])[:H, :W, :D].transpose(2, 0, 1).reshape(shape)
     raise RuntimeError("unsupported dorder " + t["dorder"])
 
 
 class BsnnParts:
-    """model_root/<part>-c1200/ packages; io_json: dict part -> {inputs:[..], outputs:[..], shapes:{name:shape}}"""
-
-    """All 10 parts do not fit the C1200 CMA at once with PyBSNN (each BSNNLite allocates its own scratch memory;
-    on the board the prefix5 load failed with "Failed to dma alloc, size = 0x8e00000" even after the vision group was
-    released).  So only the expert group (run 10x per chunk) stays loaded; every vision / prefix part is loaded right
-    before it runs and released before the next part loads.  shortcut: model load time is part of every chunk here;
-    the C++ runtime shares one scratch buffer and keeps all 10 parts loaded."""
-
-    RESIDENT = ("expert",)
+    """Load one vision or prefix part at a time. Share expert parts within one denoising loop."""
 
     def __init__(self, model_root, io, chip="c1200", verbose=False):
         self.io = io
         self.dirs, self.m, self.tin, self.tout = {}, {}, {}, {}
         self.times, self.load_ms = {}, []
         self.verbose = verbose
+        self.written = 0
+        self.internal_sizes = {}
         for name in io:
             d = os.path.join(model_root, "smolvla-base-%s-%s" % (name.split("_", 1)[1], chip))
-            _, self.tin[name], self.tout[name] = read_meta(d)
+            meta, self.tin[name], self.tout[name] = read_meta(d)
+            self.internal_sizes[name] = meta["activation"]["size"]
             self.dirs[name] = d
+
+    def begin(self):
+        self.times, self.load_ms = {}, []
+        self.written = 0
+
+    def close(self):
+        while self.m:
+            self.m.popitem()[1].destroy()
 
     @staticmethod
     def _group(name):
@@ -102,9 +103,9 @@ class BsnnParts:
 
     def _ensure(self, name):
         from pybsnn import BSNNLite
-        # keep only the resident group + the part about to run (holding a whole group still failed to allocate)
+        # Release all experts before loading the next chunk's large vision buffers.
         for n in list(self.m):
-            if n != name and self._group(n) not in self.RESIDENT:
+            if n != name and not (self._group(n) == self._group(name) == "expert"):
                 self.m.pop(n).destroy()
         if name not in self.m:
             t0 = time.perf_counter()
@@ -114,6 +115,7 @@ class BsnnParts:
     def run(self, name, feeds):
         self._ensure(name)
         ins = [pack(feeds[t["tensor_name"]], t) for t in self.tin[name]]
+        self.written += sum(x.nbytes for x in ins)
         t0 = time.perf_counter()
         outs = self.m[name].inference(ins)
         self.times.setdefault(name, []).append(1e3 * (time.perf_counter() - t0))

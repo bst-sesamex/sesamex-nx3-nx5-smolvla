@@ -1,59 +1,31 @@
 # SmolVLA · `smolvla-base-vision2-a1000`
 
-Robotic policy · NX-3000-D008-M · BSTNNX `8.3.1-de1720ad` · model `smolvla-base`
+NX-3000-D008-M · BSTNNX `8.3.1-de1720ad` · libbsnnrt `0.13.0` · bstnpu `0.1.5`
 
-## Test environment
+## Two-camera policy
 
-| Item | Value |
-|---|---|
-| Board | NX-3000-D008-M |
-| System | BST OS `2.1.0_20261117-001338_371859`, kernel `5.10.59+2.0.0-rt52` |
-| Runtime | libbsnnrt `0.13.0`, bstnpu `0.1.5`, firmware `master-v8.0.0`, auto engine |
-| Tool | `tools/bench/bsnn_bench` (native C++17 build) |
-| Method | Random input, batch 1. One untimed warm-up. Each of three rounds averages N synchronous `bsnn_run` + `bsnn_wait` calls. Report the median of the round means. Exclude input copies, explicit memory synchronization, CPU preprocessing and postprocessing. |
-| Round length | A separate probe selects 50, 20, 8 or 3 calls per round at thresholds of 15, 80 and 300 ms. |
-| Stability | Separate back-to-back run for at least 5 seconds after timing. |
-| Date | 2026-12-18 |
+| Metric | Value |
+|---|---:|
+| Median time per `vision2` call | 573.909 ms |
+| Calls to `vision2` per action chunk | 2 |
+| End-to-end time per chunk (39 NPU calls) | 4.603 s |
+| Action chunks per second | 0.217 |
 
-## Results
-
-| Item | Value |
-|---|---|
-| Timing status | Completed |
-| Latency (median) | **282.799 ms** (rounds: 282.801, 282.799, 282.788 ms, 8 inferences per round) |
-| Equivalent rate | **3.54 FPS** |
-| Probe latency | 283.192 ms |
-| NPU memory | 665.8 MiB (weights 61.5 MiB, internal 602.7 MiB, I/O 1.6 MiB) |
-| Stability | 18 inferences in 5.10 s, 0 failures |
-| `smolvla-base` (each package once) | **855.926 ms / 1.17 FPS** |
-| Model UID | `0xfff8a2ce` |
-
-Equivalent FPS uses the unrounded package latency. A split-model estimate sums the displayed per-package latencies once each, excluding inter-stage work and repeated calls. Stability counts use a separate wall-clock interval. This timing test does not validate output accuracy.
-
-## Inputs and outputs
-
-| Tensor | Shape | Type | Format | Layout |
-|-|-|-|-|-|
-| input `hid` | 1x1x1024x768 | INT16 | DEFAULT | WHD |
-| outputs | 1 tensor | | | |
+The [native benchmark](../../../evaluator/README.md) runs ten denoising steps. The per-call time is the median of the per-chunk medians over nine steady-state chunks. End-to-end time is the mean over those chunks.
 
 ## Package
 
-Directory `model/a1000/smolvla-base-vision2-a1000/`, compiled from [`conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml`](../../../conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml).
+Model UID `0x83e334db` · [Compile configuration](../../../conversion/configs/a1000/smolvla-base-vision2-a1000/policy.yaml) · [Manifest](../../../manifest.yaml)
 
-| File | Size (bytes) | SHA256 |
-|-|-:|-|
-| `smolvla-base-vision2.ModelGraph.bin` | 1,040 | `0809c58a3b51ba3ef63a84cd457420955b14a77bbbd76a9287d1f2644fa453ff` |
-| `smolvla-base-vision2.ModelGraph.bin.txt` | 18,542 | `3b6aa64d67d08feebda12f5aec4e47ee98821ed6d1377378b9e55d028f4116bc` |
-| `smolvla-base-vision2.meta` | 1,563 | `8188199360537f8c2bee291c157981545ea28a673ad55682d7305d2cd9c9830c` |
-| `smolvla-base-vision2.sdag.bin` | 154,368 | `19ebd0435b9fba11297b377f88bc689ef14b2060c3b207290102783c01301f4b` |
-| `weights.bin` | 64,517,824 | `36d41e18e1e75653e2b347fc2e3cd0f8dc5eb6441192f87d069617d5a1257ce9` |
-
-## Reproduce
-
-On the board, from the repository root:
+| File | Bytes | SHA256 |
+|---|---:|---|
+| `smolvla-base-vision2.ModelGraph.bin` | 1,564 | `cc1b01111fd4304697afdb7fae619cb4ff8336ebccdf802d4226270551db396f` |
+| `smolvla-base-vision2.ModelGraph.bin.txt` | 27,433 | `5a172ceeca26ce57e7a539f6751f952767d9c51e88e67810d431770f23ef08d8` |
+| `smolvla-base-vision2.meta` | 1,563 | `3aad531190451e3216c39f7860166e661a78166444d8aab042cccfcaa38b79da` |
+| `smolvla-base-vision2.sdag.bin` | 257,280 | `babf8bd0df233ab9d7ede3276c067db6e81da1fdca265af60b169f48c38194e8` |
+| `weights.bin` | 182,150,848 | `51601cf68b2b6643c742ac0b6ef27b1b279f671554a1a1d22c69930b423c0886` |
 
 ```bash
 sh tools/verify.sh --chip a1000 smolvla-base
-sh tools/benchmark.sh smolvla-base --chip a1000
+sh tools/run.sh smolvla-base --chip a1000
 ```

@@ -1,71 +1,31 @@
 # SmolVLA · `smolvla-base-expert3-a1000`
 
-Robotic policy · NX-3000-D008-M · BSTNNX `8.3.1-de1720ad` · model `smolvla-base`
+NX-3000-D008-M · BSTNNX `8.3.1-de1720ad` · libbsnnrt `0.13.0` · bstnpu `0.1.5`
 
-## Test environment
+## Two-camera policy
 
-| Item | Value |
-|---|---|
-| Board | NX-3000-D008-M |
-| System | BST OS `2.1.0_20261117-001338_371859`, kernel `5.10.59+2.0.0-rt52` |
-| Runtime | libbsnnrt `0.13.0`, bstnpu `0.1.5`, firmware `master-v8.0.0`, auto engine |
-| Tool | `tools/bench/bsnn_bench` (native C++17 build) |
-| Method | Random input, batch 1. One untimed warm-up. Each of three rounds averages N synchronous `bsnn_run` + `bsnn_wait` calls. Report the median of the round means. Exclude input copies, explicit memory synchronization, CPU preprocessing and postprocessing. |
-| Round length | A separate probe selects 50, 20, 8 or 3 calls per round at thresholds of 15, 80 and 300 ms. |
-| Stability | Separate back-to-back run for at least 5 seconds after timing. |
-| Date | 2026-12-18 |
+| Metric | Value |
+|---|---:|
+| Median time per `expert3` call | 21.955 ms |
+| Calls to `expert3` per action chunk | 10 |
+| End-to-end time per chunk (39 NPU calls) | 4.603 s |
+| Action chunks per second | 0.217 |
 
-## Results
-
-| Item | Value |
-|---|---|
-| Timing status | Completed |
-| Latency (median) | **15.813 ms** (rounds: 15.787, 15.813, 15.814 ms, 20 inferences per round) |
-| Equivalent rate | **63.24 FPS** |
-| Probe latency | 15.775 ms |
-| NPU memory | 48.1 MiB (weights 24.0 MiB, internal 21.6 MiB, I/O 2.5 MiB) |
-| Stability | 302 inferences in 5.01 s, 0 failures |
-| `smolvla-base` (each package once) | **855.926 ms / 1.17 FPS** |
-| Model UID | `0xcfcac3ce` |
-
-Equivalent FPS uses the unrounded package latency. A split-model estimate sums the displayed per-package latencies once each, excluding inter-stage work and repeated calls. Stability counts use a separate wall-clock interval. This timing test does not validate output accuracy.
-
-## Inputs and outputs
-
-| Tensor | Shape | Type | Format | Layout |
-|-|-|-|-|-|
-| input `hid` | 1x1x50x720 | INT16 | DEFAULT | WHD |
-| input `cosE` | 1x1x50x64 | INT8 | DEFAULT | DWH |
-| input `sinE` | 1x1x50x64 | INT8 | DEFAULT | DWH |
-| input `maskS` | 1x1x150x291 | INT8 | DEFAULT | DWH |
-| input `maskC` | 1x1x150x241 | INT8 | DEFAULT | DWH |
-| input `kt12` | 1x5x64x241 | INT16 | DEFAULT | WHD |
-| input `v12` | 1x5x241x64 | INT8 | DEFAULT | WHD |
-| input `kt13` | 1x5x64x241 | INT16 | DEFAULT | WHD |
-| input `v13` | 1x5x241x64 | INT16 | DEFAULT | WHD |
-| input `kt14` | 1x5x64x241 | INT16 | DEFAULT | WHD |
-| input `v14` | 1x5x241x64 | INT8 | DEFAULT | WHD |
-| input `kt15` | 1x5x64x241 | INT16 | DEFAULT | WHD |
-| input `v15` | 1x5x241x64 | INT16 | DEFAULT | WHD |
-| outputs | 1 tensor | | | |
+The [native benchmark](../../../evaluator/README.md) runs ten denoising steps. The per-call time is the median of the per-chunk medians over nine steady-state chunks. End-to-end time is the mean over those chunks.
 
 ## Package
 
-Directory `model/a1000/smolvla-base-expert3-a1000/`, compiled from [`conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml`](../../../conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml).
+Model UID `0xb57c4667` · [Compile configuration](../../../conversion/configs/a1000/smolvla-base-expert3-a1000/policy.yaml) · [Manifest](../../../manifest.yaml)
 
-| File | Size (bytes) | SHA256 |
-|-|-:|-|
-| `smolvla-base-expert3.ModelGraph.bin` | 1,060 | `8a5e36aadeb887f9ac5200dd8d03986b018e513ec31dfcf42df32122c712abea` |
-| `smolvla-base-expert3.ModelGraph.bin.txt` | 18,453 | `1bf1e13b764d7e63579fd9770c44e040953ea5df46a2588336e9af988bf3fd8f` |
-| `smolvla-base-expert3.meta` | 8,260 | `5281b12a64f830869c104981775570ebe63cac4b7ba5fd22b92cb6ebdf07e36f` |
-| `smolvla-base-expert3.sdag.bin` | 156,416 | `0cdd471db5c7fa7289b5d032045d2e5646acf14304506be303a1f592967be78e` |
-| `weights.bin` | 25,139,456 | `1c9f097e1b32ce211d21199a0cfaa7302ef1e02ad6bb07f37f205938328121ef` |
-
-## Reproduce
-
-On the board, from the repository root:
+| File | Bytes | SHA256 |
+|---|---:|---|
+| `smolvla-base-expert3.ModelGraph.bin` | 1,088 | `14dbdf812129f825692cd73a2036f0cc8193ef1c8ec053e7ddb7282e7c311352` |
+| `smolvla-base-expert3.ModelGraph.bin.txt` | 19,197 | `e170f99882033cdcd90c4c712d4eb429bcfe5636d4e952755285f718066cb48f` |
+| `smolvla-base-expert3.meta` | 8,287 | `346d90cc0a104244e7f8239156055179b07384b5e842083ac14332e9850096d2` |
+| `smolvla-base-expert3.sdag.bin` | 135,168 | `ed623036fdea9b511f8fd60a716e6b541fb91a38816eb5b667f30cca8e99df64` |
+| `weights.bin` | 51,310,848 | `9940bdf0dc3ea1e933f4c31ab270cb8ceddab327d33214104801097676223b42` |
 
 ```bash
 sh tools/verify.sh --chip a1000 smolvla-base
-sh tools/benchmark.sh smolvla-base --chip a1000
+sh tools/run.sh smolvla-base --chip a1000
 ```
