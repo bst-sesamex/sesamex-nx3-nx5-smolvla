@@ -1,10 +1,10 @@
 {
   "name": "smolvla-base-prefix3",
-  "comp_version": "8.3.1-de1720ad",
+  "comp_version": "8.4.2-11e8eb58",
   "device": "C1200",
   "meta_fmt_ver": 0.5,
-  "net_fw_commitid": "288cecf4",
-  "model_uid": 1802000371,
+  "net_fw_commitid": "62831e88",
+  "model_uid": 197742148,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,
@@ -275,7 +275,7 @@
       }
     },
     "tensor_2": {
-      "name": "rf_038_ADD_003_ts",
+      "name": "rf_036_ADD_003_ts",
       "tensor_name": "kt6",
       "merged_from_children": false,
       "children_tensors": [],
@@ -304,7 +304,7 @@
       }
     },
     "tensor_3": {
-      "name": "rf_019_TRANSPOSE_002_ts",
+      "name": "rf_017_TRANSPOSE_002_ts",
       "tensor_name": "v6",
       "merged_from_children": false,
       "children_tensors": [],
@@ -362,7 +362,7 @@
       }
     },
     "tensor_5": {
-      "name": "rf_087_TRANSPOSE_002_ts",
+      "name": "rf_083_TRANSPOSE_002_ts",
       "tensor_name": "v7",
       "merged_from_children": false,
       "children_tensors": [],
@@ -391,7 +391,7 @@
       }
     },
     "tensor_6": {
-      "name": "rf_140_ADD_003_ts",
+      "name": "rf_136_ADD_003_ts",
       "tensor_name": "kt8",
       "merged_from_children": false,
       "children_tensors": [],
@@ -420,7 +420,7 @@
       }
     },
     "tensor_7": {
-      "name": "rf_142_TRANSPOSE_002_ts",
+      "name": "rf_138_TRANSPOSE_002_ts",
       "tensor_name": "v8",
       "merged_from_children": false,
       "children_tensors": [],
@@ -450,12 +450,12 @@
     }
   },
   "activation": {
-    "size": 113512448
+    "size": 84926464
   },
   "weight": {
     "size": 59776640
   },
-  "task_num": 165,
+  "task_num": 160,
   "dag": {
     "size": 960
   }

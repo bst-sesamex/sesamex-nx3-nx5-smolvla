@@ -7,7 +7,9 @@ conversion/assets/smolvla-base-prefix4/smolvla-base-prefix4.onnx filter=lfs diff
 conversion/assets/smolvla-base-prefix5/smolvla-base-prefix5.onnx filter=lfs diff=lfs merge=lfs -text
 conversion/assets/smolvla-base-vision1/smolvla-base-vision1.onnx filter=lfs diff=lfs merge=lfs -text
 conversion/assets/smolvla-base-vision2/smolvla-base-vision2.onnx filter=lfs diff=lfs merge=lfs -text
-model/c1200/smolvla-base-vision1-c1200/weights.bin filter=lfs diff=lfs merge=lfs -text
-model/c1200/smolvla-base-vision2-c1200/weights.bin filter=lfs diff=lfs merge=lfs -text
 model/a1000/smolvla-base-vision1-a1000/weights.bin filter=lfs diff=lfs merge=lfs -text
 model/a1000/smolvla-base-vision2-a1000/weights.bin filter=lfs diff=lfs merge=lfs -text
+model/c1200/smolvla-base-vision1-c1200/weights.bin filter=lfs diff=lfs merge=lfs -text
+model/c1200/smolvla-base-vision2-c1200/weights.bin filter=lfs diff=lfs merge=lfs -text
+# Vendored upstream MNN headers are kept byte-for-byte.
+runtime/third_party/** -whitespace

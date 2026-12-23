@@ -1,31 +1,16 @@
 # SmolVLA · `smolvla-base-vision1-c1200`
 
-NX-5000-D016-M · BSTNNX `8.3.1-de1720ad` · libbsnnrt `0.13.0` · bstnpu `0.2.3`
-
-## Two-camera policy
+NX-5000-D016-M (C1200) · BSTNNX `8.4.2-11e8eb58` · libbsnnrt `1.6.0` · bstnpu `0.3.0`
 
 | Metric | Value |
 |---|---:|
-| Median time per `vision1` call | 397.245 ms |
-| Calls to `vision1` per action chunk | 2 |
-| End-to-end time per chunk (39 NPU calls) | 2.527 s |
-| Action chunks per second | 0.396 |
+| Median time per call | 278.444 ms |
+| Calls per action chunk | 1 |
+| GPU calls per action chunk (`--gpu-vision vision1:1`) | 1 |
+| Median GPU time per call (FP16 MNN, overlapped with the NPU) | 578.052 ms |
+| End-to-end time per chunk | 1.764 s |
+| Action chunks per second | 0.567 |
+| Exact matches against compiler outputs over three runs | 3/3 |
+| Maximum absolute PyBSNN error in quantized codes | 0 |
 
-The [native benchmark](../../../evaluator/README.md) runs ten denoising steps. The per-call time is the median of the per-chunk medians over nine steady-state chunks. End-to-end time is the mean over those chunks.
-
-## Package
-
-Model UID `0x04aa1a45` · [Compile configuration](../../../conversion/configs/c1200/smolvla-base-vision1-c1200/policy.yaml) · [Manifest](../../../manifest.yaml)
-
-| File | Bytes | SHA256 |
-|---|---:|---|
-| `smolvla-base-vision1.ModelGraph.bin` | 1,296 | `cea1f876351ac63bf2f158c073c389ed8a6146ccbc4579c4ea286280550204d1` |
-| `smolvla-base-vision1.ModelGraph.bin.txt` | 23,252 | `2596aef3f780b1372a218e391e65754698d066f4009b3fc6d3ada70b37d9d417` |
-| `smolvla-base-vision1.meta` | 1,577 | `ddc09631aeaa721c9a96fd7296c6e5b29722a874732d5c94b7e1f679ada1bf95` |
-| `smolvla-base-vision1.sdag.bin` | 260,608 | `f36c0807f9774e4d0c62f1544da6c81f2839f5618e6bc0284efdde26105818b2` |
-| `weights.bin` | 172,497,792 | `61d411b3b97009b4ad011b7d648608c4d434ed2121b5f964c4b72b78aab9deab` |
-
-```bash
-sh tools/verify.sh --chip c1200 smolvla-base
-sh tools/run.sh smolvla-base --chip c1200
-```
+The [native benchmark](../../../evaluator/README.md) uses two camera frames and ten denoising steps. Each graph's call time is the median of its per-chunk medians over nine measured chunks. End-to-end time is the mean of the nine full policy calls, after one warmup. Call times include buffer synchronization and any weight transfer. The benchmark uses the default `--gpu-vision vision1:1`.

@@ -1,4 +1,4 @@
-"""Held-out evaluation of SmolVLA (smolvla_base) on A1000B0 and C1200: float ONNX chain vs on-board chain vs data set ground truth.
+"""Held-out evaluation of SmolVLA (smolvla_base) on NX-3000-D008-M / NX-5000-D016-M: float ONNX chain vs on-board chain vs data set ground truth.
 
 Data set: lerobot/svla_so100_pickplace (SO-100, top + wrist 640x480, 6-DoF).
 For a selected set, export an NPZ containing n (global frame IDs), top and wrist (RGB),
@@ -9,7 +9,7 @@ Errors are in raw SO-100 units (the data set's joint values; gripper = channel 5
 
   python3 eval_heldout.py export  --npz DATA.npz --data HELDOUT_DIR        (host / server, writes PNG frames)
   python3 eval_heldout.py float   --data HELDOUT_DIR --onnx ONNX_DIR --out OUT   (onnxruntime)
-  python3 eval_heldout.py board   --data HELDOUT_DIR --out OUT                    (board, PyBSNN)
+  python3 eval_heldout.py board   --data HELDOUT_DIR --out OUT                    (board, native BSNNRT)
   python3 eval_heldout.py compare --data HELDOUT_DIR --out OUT
 """
 import argparse
@@ -63,7 +63,7 @@ def common(a):
     return h, ns, *bundled_prompt()
 
 
-def run_all(a, run, tag):
+def run_all(a, run, tag, begin=None, vision=None):
     h, ns, ids, mask, tables = common(a)
     cfg, _ = G.pipeline()
     N = len(h["n"]) if a.limit <= 0 else min(a.limit, len(h["n"]))
@@ -77,7 +77,10 @@ def run_all(a, run, tag):
         imgs = [G.preprocess_image(t), G.preprocess_image(w), np.full((1, 3, 512, 512), -1, np.float32)]
         st = (h["state"][i] - ns["state_mean"]) / (ns["state_std"] + 1e-8)
         t0 = time.perf_counter()
-        x = G.sample_actions(run, cfg, imgs, [True, True, False], ids, mask, st, h["noise"][i][None], tables)
+        if begin is not None:
+            begin()
+        x = G.sample_actions(run, cfg, imgs, [True, True, False], ids, mask, st, h["noise"][i][None], tables,
+                             vision=vision)
         ts.append(1e3 * (time.perf_counter() - t0))
         out.append(x[0])
         os.makedirs(a.out, exist_ok=True)
@@ -101,6 +104,7 @@ def run_float(a):
     for n in io:
         so = ort.SessionOptions()
         so.intra_op_num_threads = a.threads
+        so.add_session_config_entry("session.intra_op.allow_spinning", "0")
         so.log_severity_level = 3
         f = os.path.join(a.onnx, n + ".onnx")
         if not os.path.exists(f):  # delivery layout: conversion/assets/smolvla-base-<part>/smolvla-base-<part>.onnx
@@ -121,17 +125,41 @@ def run_float(a):
 
 
 def run_board(a):
-    from smolvla_bsnn import BsnnParts
+    from smolvla_native import NativeParts
+    from smolvla_gpu import GpuVision, parse, resolve
     _, io = G.pipeline()
     from pybsnn_demo import detect_chip
     chip = detect_chip()
     root = a.model_root or os.path.join(HERE, "../model", chip)
-    parts = BsnnParts(root, io, chip)
+    spec = resolve(a.gpu_vision, chip)
+    gpu = GpuVision(root, io, spec) if parse(spec) else None
+    parts = NativeParts(root, io, chip)
+    times = {}
+
+    def run(name, inputs):
+        output = parts.run(name, inputs)
+        times.setdefault(name, []).append(parts.times[name][-1])
+        return output
+
+    def begin():
+        parts.begin()
+        if gpu:
+            for k, v in gpu.times.items():
+                times.setdefault(k + "_gpu", []).extend(v)
+            gpu.begin()
+
+    vision = None
+    if gpu:
+        def vision(specs, embs, valid):
+            return gpu.run_vision(run, specs, embs, valid)
     try:
-        run_all(a, parts.run, "board")
+        run_all(a, run, "board", begin=begin, vision=vision)
+        begin()
     finally:
         parts.close()
-    json.dump({k: float(np.median(v)) for k, v in parts.times.items()},
+        if gpu:
+            gpu.close()
+    json.dump({k: float(np.median(v)) for k, v in times.items()},
               open(os.path.join(a.out, "board_part_ms.json"), "w"), indent=1)
 
 
@@ -139,7 +167,9 @@ def compare(a):
     h, ns, _, _, _ = common(a)
     f = np.load(os.path.join(a.out, a.ref + "_norm.npy"))
     b = np.load(os.path.join(a.out, a.test + "_norm.npy"))
-    n = min(len(f), len(b))
+    if f.shape != b.shape or not len(f) or not np.isfinite(f).all() or not np.isfinite(b).all():
+        raise ValueError("Expected matching finite action arrays")
+    n = len(f)
     raw = lambda x: x[:n, :, :6] * ns["action_std"] + ns["action_mean"]
     F, B = raw(f), raw(b)
     gt, valid = h["gt"][:n], h["valid"][:n].astype(bool)
@@ -169,6 +199,7 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--onnx")
     ap.add_argument("--model-root", help="chip package directory (default: auto-detect board)")
+    ap.add_argument("--gpu-vision", default="auto", help="board: vision graphs on the Mali GPU (c1200), none, or auto")
     ap.add_argument("--out", default="eval_out")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--threads", type=int, default=8)

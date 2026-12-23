@@ -1,10 +1,10 @@
 {
   "name": "smolvla-base-prefix4",
-  "comp_version": "8.3.1-de1720ad",
+  "comp_version": "8.4.2-11e8eb58",
   "device": "C1200",
   "meta_fmt_ver": 0.5,
-  "net_fw_commitid": "288cecf4",
-  "model_uid": 1257873903,
+  "net_fw_commitid": "62831e88",
+  "model_uid": 1639995131,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,
@@ -156,7 +156,7 @@
       }
     },
     "tensor_5": {
-      "name": "rf_172_DMA_IN_000_ts",
+      "name": "rf_166_DMA_IN_000_ts",
       "tensor_name": "cosT",
       "merged_from_children": false,
       "children_tensors": [],
@@ -185,7 +185,7 @@
       }
     },
     "tensor_6": {
-      "name": "rf_174_DMA_IN_000_ts",
+      "name": "rf_168_DMA_IN_000_ts",
       "tensor_name": "sinT",
       "merged_from_children": false,
       "children_tensors": [],
@@ -304,7 +304,7 @@
       }
     },
     "tensor_3": {
-      "name": "rf_018_TRANSPOSE_002_ts",
+      "name": "rf_016_TRANSPOSE_002_ts",
       "tensor_name": "v9",
       "merged_from_children": false,
       "children_tensors": [],
@@ -333,7 +333,7 @@
       }
     },
     "tensor_4": {
-      "name": "rf_176_ADD_003_ts",
+      "name": "rf_170_ADD_003_ts",
       "tensor_name": "kt10",
       "merged_from_children": false,
       "children_tensors": [],
@@ -362,7 +362,7 @@
       }
     },
     "tensor_5": {
-      "name": "rf_081_TRANSPOSE_002_ts",
+      "name": "rf_077_TRANSPOSE_002_ts",
       "tensor_name": "v10",
       "merged_from_children": false,
       "children_tensors": [],
@@ -420,7 +420,7 @@
       }
     },
     "tensor_7": {
-      "name": "rf_138_TRANSPOSE_002_ts",
+      "name": "rf_132_TRANSPOSE_002_ts",
       "tensor_name": "v11",
       "merged_from_children": false,
       "children_tensors": [],
@@ -450,12 +450,12 @@
     }
   },
   "activation": {
-    "size": 126992384
+    "size": 83587072
   },
   "weight": {
     "size": 60177664
   },
-  "task_num": 166,
+  "task_num": 159,
   "dag": {
     "size": 960
   }

@@ -4,6 +4,7 @@
 #include "bsnn.h"
 #include "bsnn_engine.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
@@ -45,7 +46,7 @@ public:
             return;
         }
 
-        // Same engine selection as the asynchronous pipeline of the board SDK (C1200 / A1000).
+        // Same engine selection as the asynchronous pipeline of the board SDK.
         const int flag = BSNN_FLAG_DISABLE_AUTO_FLUSH |
                          BSNN_FLAG_DISABLE_AUTO_INVLD |
                          BSNN_FLAG_ENABLE_BUFFER_OUTSIDE;
@@ -122,7 +123,7 @@ public:
 
         for (uint32_t b = 0; b < batch_size_; ++b) {
             for (int i = 0; i < inp_nums; ++i) {
-                BSNN_MEM mem = bsnn_mem_create(ctx_, input_attrs_[i].size);
+                BSNN_MEM mem = bsnn_mem_create(ctx_, std::max(input_attrs_[i].size, input_attrs_[i].span_size));
                 if (!mem) {
                     printf("bsnn: create input mem failed (b=%u, i=%d)\n", b, i);
                     ReleaseModel();
@@ -137,7 +138,7 @@ public:
                 }
             }
             for (int i = 0; i < out_nums; ++i) {
-                BSNN_MEM mem = bsnn_mem_create(ctx_, output_attrs_[i].size);
+                BSNN_MEM mem = bsnn_mem_create(ctx_, std::max(output_attrs_[i].size, output_attrs_[i].span_size));
                 if (!mem) {
                     printf("bsnn: create output mem failed (b=%u, i=%d)\n", b, i);
                     ReleaseModel();

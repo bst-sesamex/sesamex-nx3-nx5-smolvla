@@ -1,4 +1,4 @@
-# BSTNNX 8.3.1 compile config for model/a1000/smolvla-base-prefix3-a1000/
+# BSTNNX 8.4.2 compile config for model/a1000/smolvla-base-prefix3-a1000/
 # Run from conversion/:  bstnnx_run --config configs/a1000/smolvla-base-prefix3-a1000/policy.yaml
 model_name: smolvla-base-prefix3
 model_path: ./assets/smolvla-base-prefix3/smolvla-base-prefix3_a1000.onnx

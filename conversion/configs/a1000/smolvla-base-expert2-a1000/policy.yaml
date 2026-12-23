@@ -1,4 +1,4 @@
-# BSTNNX 8.3.1 compile config for model/a1000/smolvla-base-expert2-a1000/
+# BSTNNX 8.4.2 compile config for model/a1000/smolvla-base-expert2-a1000/
 # Run from conversion/:  bstnnx_run --config configs/a1000/smolvla-base-expert2-a1000/policy.yaml
 model_name: smolvla-base-expert2
 model_path: ./assets/smolvla-base-expert2/smolvla-base-expert2.onnx
@@ -135,3 +135,4 @@ stage:
   stage_name: code_compilation_stage
 - priority: 1500
   stage_name: userland_stage
+skip_load_check: true

@@ -1,4 +1,4 @@
-"""Single-stream BSNN runner. Only a policy's internal scratch is shared."""
+"""Single-stream BSNN runner with resident contexts and shared device buffers."""
 import ctypes as C
 import hashlib
 import os
@@ -16,8 +16,9 @@ def library():
     root = Path(__file__).resolve().parents[2]
     cpp = root / "runtime/cpp"
     source = cpp / "src/policy_bridge.cpp"
+    include = Path("/userdata/new_bsnn/include")
     key = hashlib.sha256()
-    for f in [source, cpp / "src/bsnn_part.h", cpp / "include/bsnn.h"]:
+    for f in [source, cpp / "src/bsnn_part.h", include / "bsnn.h"]:
         key.update(f.read_bytes())
     cache = root / ".cache"
     cache.mkdir(exist_ok=True)
@@ -25,17 +26,15 @@ def library():
     if not path.exists():
         with tempfile.TemporaryDirectory(dir=cache) as d:
             tmp = Path(d) / path.name
-            subprocess.run(["g++", "-O2", "-std=c++17", "-shared", "-fPIC", "-I", str(cpp / "include"),
-                            str(source), "-lbsnnrt", "-o", str(tmp)], check=True)
+            subprocess.run(["g++", "-O2", "-std=c++17", "-shared", "-pthread", "-fPIC", "-I", str(include),
+                            str(source), "-l:libbsnnrt.so.1", "-o", str(tmp)], check=True)
             tmp.replace(path)
     lib = C.CDLL(str(path))
     ptr = C.c_void_p
-    lib.policy_load.argtypes = [C.c_char_p, C.POINTER(ptr), C.POINTER(C.c_size_t)]
+    lib.policy_load.argtypes = [C.POINTER(C.c_char_p), C.c_size_t, C.c_size_t, C.POINTER(ptr)]
     lib.policy_load.restype = ptr
     lib.policy_buffer.argtypes = [ptr, C.c_bool, C.c_size_t, C.c_char_p, C.c_size_t]
     lib.policy_buffer.restype = ptr
-    lib.policy_clear.argtypes = [ptr]
-    lib.policy_clear.restype = C.c_bool
     lib.policy_run.argtypes = [ptr, C.c_uint64]
     lib.policy_run.restype = C.c_bool
     lib.policy_free.argtypes = [ptr]
@@ -65,51 +64,69 @@ class Packed:
 
 
 class NativeParts(BsnnParts):
-    def __init__(self, model_root, io, chip, verbose=False):
+    def __init__(self, model_root, io, chip, verbose=False, staged=False):
         super().__init__(model_root, io, chip, verbose)
         # libbsnnrt can abort on DMA allocation failure. Avoid the high-memory
         # path on busy boards. Free CMA does not guarantee contiguous pages.
-        required_mib = 880 if chip == "a1000" else 1450
+        # Resident mode: one weight slot for Vision and Prefix, dedicated Expert
+        # weights, one shared scratch area, plus tensors and runtime overhead
+        # (about 50 MiB measured on NX-3000-D008-M).
+        weights = {n: os.path.getsize(os.path.join(self.dirs[n], "weights.bin")) for n in self.dirs}
+        experts = [weights[n] for n in self.dirs if self._group(n) == "expert"]
+        slot = max(weights[n] for n in self.dirs if self._group(n) != "expert")
+        need = max(max(weights.values()), sum(experts)) if staged else slot + sum(experts)
+        required_mib = (need + max(self.internal_sizes.values())) // 2**20 + 96
         for line in Path("/proc/meminfo").read_text().splitlines():
             if line.startswith("CmaFree:") and int(line.split()[1]) < required_mib * 1024:
-                raise OSError(f"Low free CMA for {chip} resident policy")
+                raise OSError(f"Low free CMA for {chip}: {required_mib} MiB required")
         self.lib = library()
-        self.scratch = C.c_void_p()
-        self.capacity = C.c_size_t()
+        self.group = None
         self.buffers = {}
-        # Load the owner before creating smaller views into its scratch buffer.
-        self.owner = max(self.internal_sizes, key=self.internal_sizes.get)
-        # NX3000 holds Prefix and Expert plus one vision stage at a time.
-        self.stage_vision = chip == "a1000"
-        if self.stage_vision and self._group(self.owner) == "vision":
-            raise OSError("Shared scratch requires a resident owner")
+        self.staged = staged
+        # Within each group the graph with the largest scratch buffer owns it.
+        self.experts = [n for n in self.dirs if self._group(n) == "expert"]
+        self.shared = [n for n in self.dirs if n not in self.experts]
+        self.experts.sort(key=self.internal_sizes.get, reverse=True)
+        self.shared.sort(key=self.internal_sizes.get, reverse=True)
         self.begin()
 
     def begin(self):
         super().begin()
         self.constants = set()
-
-    def _free(self, name):
-        self.buffers.pop(name, None)
-        self.lib.policy_free(self.m.pop(name))
+        self.loads = 0
 
     def close(self):
-        for name in reversed(list(self.m)):
-            self._free(name)
-        self.scratch = C.c_void_p()
+        self.buffers.clear()
+        self.m.clear()
+        if self.group:
+            self.lib.policy_free(self.group)
+            self.group = None
 
     def __del__(self):
-        if getattr(self, "m", None):
+        if getattr(self, "group", None):
             self.close()
 
-    def _load(self, name):
+    def _load(self, names):
         t0 = time.perf_counter()
-        meta = next(Path(self.dirs[name]).glob("*.meta"))
-        handle = self.lib.policy_load(os.fsencode(meta), C.byref(self.scratch), C.byref(self.capacity))
-        if not handle:
+        self.close()
+        count = len(names)
+        paths = (C.c_char_p * count)(*(os.fsencode(next(Path(self.dirs[n]).glob("*.meta")))
+                                       for n in names))
+        handles = (C.c_void_p * count)()
+        self.group = self.lib.policy_load(paths, count, 0 if self.staged else len(self.shared), handles)
+        if not self.group:
+            raise RuntimeError("Failed to load BSNN graphs: " + ", ".join(names))
+        try:
+            for name, handle in zip(names, handles):
+                self.m[name] = handle
+                self._map_buffers(name, handle)
+        except Exception:
             self.close()
-            raise RuntimeError("Failed to load " + name + " with shared scratch")
-        self.m[name] = handle
+            raise
+        self.loads += count
+        self.load_ms.append((time.perf_counter() - t0) * 1000)
+
+    def _map_buffers(self, name, handle):
         buffers = []
         for is_input, tensors in ((True, self.tin[name]), (False, self.tout[name])):
             arrays = []
@@ -117,26 +134,17 @@ class NativeParts(BsnnParts):
                 size = int(np.prod(t["Dim"]["pitch"])) * np.dtype(_RANGE[t["dtype"]][2]).itemsize
                 addr = self.lib.policy_buffer(handle, is_input, i, t["tensor_name"].encode(), size)
                 if not addr:
-                    self.close()
                     raise RuntimeError("Tensor layout mismatch: " + name + "/" + t["tensor_name"])
                 arrays.append(np.ctypeslib.as_array((C.c_uint8 * size).from_address(addr)))
             buffers.append(arrays)
         self.buffers[name] = buffers
-        self.load_ms.append((time.perf_counter() - t0) * 1000)
 
     def run(self, name, feeds):
-        if not self.m:
-            self._load(self.owner)
-            if self.stage_vision:
-                for part in self.dirs:
-                    if part != self.owner and self._group(part) != "vision":
-                        self._load(part)
         if name not in self.m:
-            if self.stage_vision:
-                for part in list(self.m):
-                    if self._group(part) == "vision":
-                        self._free(part)
-            self._load(name)
+            if self.staged:
+                self._load(self.experts if name in self.experts else [name])
+            else:
+                self._load(self.shared + self.experts)
         inputs, outputs = self.buffers[name]
         dirty = 0
         expert = self._group(name) == "expert"

@@ -1,10 +1,10 @@
 {
   "name": "smolvla-base-prefix1",
-  "comp_version": "8.3.1-de1720ad",
+  "comp_version": "8.4.2-11e8eb58",
   "device": "C1200",
   "meta_fmt_ver": 0.5,
-  "net_fw_commitid": "288cecf4",
-  "model_uid": 1740797477,
+  "net_fw_commitid": "62831e88",
+  "model_uid": 1307664997,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,
@@ -450,12 +450,12 @@
     }
   },
   "activation": {
-    "size": 143126528
+    "size": 144154624
   },
   "weight": {
     "size": 59776640
   },
-  "task_num": 169,
+  "task_num": 168,
   "dag": {
     "size": 960
   }

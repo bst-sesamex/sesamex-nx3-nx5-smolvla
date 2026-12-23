@@ -60,18 +60,22 @@ def build_embs(img_embs, lang_ids, lang_table, state, state_w, state_b):
     return e[None].astype(np.float32)                                  # [1,241,960]
 
 
-def sample_actions(run, cfg, imgs, cam_valid, lang_ids, lang_mask, state, noise, tables, steps=STEPS):
+def sample_actions(run, cfg, imgs, cam_valid, lang_ids, lang_mask, state, noise, tables, steps=STEPS, vision=None):
     """imgs: list of 3 [1,3,512,512] float arrays in [-1,1] (invalid cameras: any array, e.g. all -1).
     cfg: dict(parts=..)  describes the parts: vision parts list, prefix parts, expert parts (see pipeline spec).
+    vision: optional callable(cfg["vision"], patches, cam_valid) -> image embeddings (GPU + NPU schedule).
     Returns normalised padded actions [1,50,32]."""
-    # Keep a vision stage loaded for both cameras before switching weights.
     img_embs = [patchify(imgs[i]) if cam_valid[i] else np.zeros((1, NTOK, HID), np.float32)
                 for i in range(NC)]
-    for part in cfg["vision"]:
-        for i in range(NC):
-            if cam_valid[i]:
-                out = run(part["name"], {part["in"]: img_embs[i]})
-                img_embs[i] = out[part["out"]].copy()
+    if vision is not None:
+        img_embs = vision(cfg["vision"], img_embs, cam_valid)
+    else:
+        # Keep a vision stage loaded for both cameras before switching weights.
+        for part in cfg["vision"]:
+            for i in range(NC):
+                if cam_valid[i]:
+                    out = run(part["name"], {part["in"]: img_embs[i]})
+                    img_embs[i] = out[part["out"]].copy()
     embs = build_embs(img_embs, lang_ids, tables["embed"], state, tables["state_w"], tables["state_b"])
     mk = build_masks(cam_valid, lang_mask)
     # two residual streams: image tokens / prompt+state tokens (separate INT16 scales on the NPU)

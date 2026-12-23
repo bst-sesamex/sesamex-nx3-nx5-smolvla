@@ -8,7 +8,7 @@ Commands
   verify [--chip C] [MODEL...]           check model/<chip>/<pkg>/ files against the manifest SHA256
   smoke MODEL --chip C                   load every part with PyBSNN and run one forward pass
   bench MODEL --chip C                   tools/bench/bsnn_bench: 3 rounds x N run+wait, median latency per part
-  chain MODEL --chip C                   multi-part model: whole-frame NPU latency incl. inter-part re-quantisation
+  chain MODEL --chip C                   time a complete two-camera policy on the bundled samples
 """
 from __future__ import annotations
 
@@ -16,7 +16,6 @@ import argparse
 import hashlib
 import json
 import os
-import statistics
 import subprocess
 import sys
 import time
@@ -71,7 +70,7 @@ def iter_parts(man: dict, chip: str | None, models):
         for c, e in sorted(man["models"][mid]["chips"].items()):
             if chip and c != chip:
                 continue
-            for part in e["parts"]:
+            for part in e["parts"] + e.get("gpu_parts", []):  # gpu_parts: optional MNN graphs
                 yield mid, c, part
 
 
@@ -163,6 +162,8 @@ def cmd_smoke(man: dict, args) -> int:
             for _ in range(args.loops):
                 outs = net.inference(bufs)
             rec["infer_ms"] = round((time.perf_counter() - t1) * 1000 / max(args.loops, 1), 3)
+            if isinstance(outs, np.ndarray):
+                outs = [outs]
             arrs = [np.asarray(o, dtype=np.float64).reshape(-1) for o in outs]
             rec["inputs"] = kinds
             rec["n_out"] = len(arrs)
@@ -181,99 +182,13 @@ def cmd_smoke(man: dict, args) -> int:
     return 0 if status == "PASS" else 1
 
 
-def _meta_tensors(pkg_dir: Path, key: str):
-    meta = json.loads(next(pkg_dir.glob("*.meta")).read_text())
-    raw = meta.get(key, {})
-    return [raw[f"tensor_{i}"] for i in range(raw.get("num", 0))]
-
-
-def _chain_plans(dirs):
-    """Stage k inputs are taken from outputs of any earlier stage (matched by tensor name, then shape),
-    re-quantised to the stage's input scale / dtype / channel pitch."""
-    import numpy as np
-    pool, plans = [], []
-    for st, d in enumerate(dirs):
-        if st:
-            plan = []
-            for t in _meta_tensors(d, "in_tensors"):
-                c, w, h = t["Dim"]["size"][:3]
-                name = t.get("tensor_name", "")
-                cand = [m for m in pool if m[2] == name] or [m for m in pool if m[3] == (h, w, c)]
-                if not cand:
-                    raise ValueError(f"stage {st} input {name} {(c, h, w)} has no producer (CPU op between parts)")
-                s = t.get("dequant_scale", [1.0])
-                s = float(s[0]) if isinstance(s, list) else float(s)
-                i16 = "16" in t.get("dtype", "INT8")
-                plan.append((cand[-1][0], cand[-1][1], (h, w, c), t["Dim"].get("pitch", [c])[0],
-                             t.get("dorder", "DWH").upper(), s, np.int16 if i16 else np.int8,
-                             (-32768, 32767) if i16 else (-128, 127)))
-            plans.append(plan)
-        for oi, o in enumerate(_meta_tensors(d, "out_tensors")):
-            c, w, h = o["Dim"]["size"][:3]
-            pool.append((st, oi, o.get("tensor_name", ""), (h, w, c)))
-    return plans
-
-
-def _apply(outs, plan):
-    import numpy as np
-    bufs = []
-    for st, oi, (h, w, c), pc, dorder, s, dt, (lo, hi) in plan:
-        a = np.asarray(outs[st][oi], dtype=np.float32)
-        if a.size == h * w * c:
-            a = a.reshape(h, w, c)
-        q = np.clip(np.floor(a / s + 0.5), lo, hi).astype(dt)
-        if dorder == "WHD" and q.shape == (h, w, c):
-            q = np.transpose(q, (2, 0, 1))
-        elif pc > c and q.ndim == 3:
-            pad = np.zeros((h, w, pc), dtype=dt)
-            pad[:, :, :c] = q
-            q = pad
-        bufs.append(np.ascontiguousarray(q).reshape(-1).view(np.uint8))
-    return bufs
-
-
 def cmd_chain(man: dict, args) -> int:
-    """Whole-frame latency of a multi-part model: part1 -> re-quantise -> part2 -> ... on the NPU."""
-    import numpy as np
-    from pybsnn import BSNNLite
-    e = chip_entry(man, args.model, args.chip)
-    dirs = [ROOT / p["path"] for p in e["parts"]]
-    res = {"model": args.model, "chip": args.chip, "parts": [p["package"] for p in e["parts"]]}
-    try:
-        plans = _chain_plans(dirs)
-    except ValueError as ex:
-        res.update(status="NOT_CHAINABLE", reason=str(ex))
-        print("CHAIN_RESULT:" + json.dumps(res, ensure_ascii=False))
-        return 0
-    t0 = e["parts"][0]["inputs"][0]
-    img = _image_input(t0)
-    x = img.astype(np.uint8) if img is not None and img.size == _input_bytes(t0) else \
-        np.random.default_rng(0).integers(0, 256, size=_input_bytes(t0), dtype=np.uint8)
-    nets = [BSNNLite(str(d)) for d in dirs]
-
-    def frame():
-        outs = [nets[0].inference([x])]
-        for i, pl in enumerate(plans):
-            outs.append(nets[i + 1].inference(_apply(outs, pl)))
-        return outs
-    try:
-        frame()
-        rounds = []
-        for _ in range(3):
-            t = time.perf_counter()
-            for _ in range(args.loops):
-                frame()
-            rounds.append((time.perf_counter() - t) * 1000 / args.loops)
-        med = statistics.median(rounds)
-        res.update(status="PASS", round_ms=[round(r, 3) for r in rounds], median_ms=round(med, 3),
-                   fps=round(1000 / med, 2), loops=args.loops)
-    except Exception as ex:  # noqa: BLE001
-        res.update(status="FAIL", reason=f"{type(ex).__name__}: {ex}")
-    finally:
-        for n in nets:
-            n.destroy()
-    print("CHAIN_RESULT:" + json.dumps(res, ensure_ascii=False))
-    return 0 if res["status"] != "FAIL" else 1
+    """Run the actual two-camera policy, including CPU work and all ten Euler steps."""
+    chip_entry(man, args.model, args.chip)
+    if args.loops < 1:
+        raise SystemExit("--loops must be positive")
+    return subprocess.call([sys.executable, str(ROOT / "evaluator/benchmark_policy.py"),
+                            "--backend", "native", "--rounds", str(args.loops)])
 
 
 def _bench_kv(out: str) -> dict:
@@ -294,7 +209,7 @@ def cmd_bench(man: dict, args) -> int:
     """
     if not BENCH.is_file():
         if subprocess.run(["sh", str(BENCH.parent / "build.sh")]).returncode != 0:
-            sys.exit("failed to build tools/bench/bsnn_bench (needs g++ and libbsnnrt 0.13.0 on the board)")
+            sys.exit("failed to build tools/bench/bsnn_bench (needs g++ and libbsnnrt 1.6 on the board)")
     e = chip_entry(man, args.model, args.chip)
     total, failed = 0.0, False
     skip = set(filter(None, (args.skip or "").split(",")))
@@ -322,7 +237,7 @@ def cmd_bench(man: dict, args) -> int:
               f"stress {kv.get('STRESS_FRAMES')} frames / {kv.get('STRESS_SEC')} s, {kv.get('STRESS_FAIL')} failures  "
               f"memory {int(kv.get('MEM_BYTES', 0)) / 1048576:.1f} MiB")
     if len(e["parts"]) > 1 and not failed and total > 0:
-        print(f"{'sum of parts':40s} {total:8.3f} ms  ({1000.0 / total:8.2f} FPS)")
+        print(f"{'sum of parts':40s} {total:8.3f} ms  ({1000.0 / total:8.2f} sets/s, each graph once)")
     return 1 if failed else 0
 
 
@@ -347,7 +262,7 @@ def main() -> int:
     ch = sub.add_parser("chain")
     ch.add_argument("model")
     ch.add_argument("--chip", required=True, choices=("a1000", "c1200"))
-    ch.add_argument("--loops", type=int, default=10)
+    ch.add_argument("--loops", type=int, default=3, help="passes through samples 0, 1 and 2")
     args = ap.parse_args()
     man = load_manifest()
     return {"list": cmd_list, "verify": cmd_verify,

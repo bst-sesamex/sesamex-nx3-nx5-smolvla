@@ -7,3 +7,7 @@ runtime/cpp*/prebuild/
 conversion/output/
 tools/bench/bsnn_bench
 .cache/
+runtime/cpp/build-*/
+conversion/calibration_npy/
+conversion/assets/smolvla-base-vision*/*_split.onnx
+conversion/assets/smolvla-base-*/*_a1000.onnx

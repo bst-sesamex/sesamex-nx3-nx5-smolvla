@@ -1,10 +1,10 @@
 {
   "name": "smolvla-base-expert3",
-  "comp_version": "8.3.1-de1720ad",
+  "comp_version": "8.4.2-11e8eb58",
   "device": "C1200",
   "meta_fmt_ver": 0.5,
-  "net_fw_commitid": "288cecf4",
-  "model_uid": 2010233987,
+  "net_fw_commitid": "62831e88",
+  "model_uid": 3068913613,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,

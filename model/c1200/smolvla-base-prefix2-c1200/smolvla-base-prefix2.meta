@@ -1,10 +1,10 @@
 {
   "name": "smolvla-base-prefix2",
-  "comp_version": "8.3.1-de1720ad",
+  "comp_version": "8.4.2-11e8eb58",
   "device": "C1200",
   "meta_fmt_ver": 0.5,
-  "net_fw_commitid": "288cecf4",
-  "model_uid": 2797491423,
+  "net_fw_commitid": "62831e88",
+  "model_uid": 1217249519,
   "has_edp_gemm": "Y",
   "dsp_op": "Y",
   "net_batch_size": 1,
@@ -362,7 +362,7 @@
       }
     },
     "tensor_5": {
-      "name": "rf_081_TRANSPOSE_002_ts",
+      "name": "rf_083_TRANSPOSE_002_ts",
       "tensor_name": "v4",
       "merged_from_children": false,
       "children_tensors": [],
@@ -450,12 +450,12 @@
     }
   },
   "activation": {
-    "size": 126992384
+    "size": 128008192
   },
   "weight": {
     "size": 60177664
   },
-  "task_num": 166,
+  "task_num": 165,
   "dag": {
     "size": 960
   }

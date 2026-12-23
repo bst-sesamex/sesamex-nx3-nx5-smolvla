@@ -1,4 +1,4 @@
-# BSTNNX 8.3.1 compile config for model/a1000/smolvla-base-vision1-a1000/
+# BSTNNX 8.4.2 compile config for model/a1000/smolvla-base-vision1-a1000/
 # Run from conversion/:  bstnnx_run --config configs/a1000/smolvla-base-vision1-a1000/policy.yaml
 model_name: smolvla-base-vision1
 model_path: ./assets/smolvla-base-vision1/smolvla-base-vision1_a1000.onnx
@@ -26,6 +26,7 @@ edp_binary_initializer_int16: true
 enable_cmd_check: false
 enable_dsp_custom: false
 enable_static_dag: true
+memory_auto_management: true
 last_conv_activation_perchannel: true
 license_free: true
 net_batch_size: 1
@@ -71,4 +72,3 @@ stage:
   stage_name: code_compilation_stage
 - priority: 1500
   stage_name: userland_stage
-resume: false

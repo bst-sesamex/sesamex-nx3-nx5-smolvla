@@ -19,16 +19,15 @@ def read_meta(model_dir):
     m = glob.glob(os.path.join(model_dir, "*.meta"))
     if not m:
         raise FileNotFoundError("no .meta in " + model_dir)
-    info = json.load(open(m[0], "r", encoding="utf-8"))
-    tin = [t for k, t in sorted(info["in_tensors"].items(), key=lambda x: x[0]) if k.startswith("tensor_")]
-    tout = [t for k, t in sorted(info["out_tensors"].items(), key=lambda x: x[0]) if k.startswith("tensor_")]
-    key = lambda t: int(t["_k"].split("_")[1])
-    for lst, src in ((tin, info["in_tensors"]), (tout, info["out_tensors"])):
-        for k, t in src.items():
-            if k.startswith("tensor_"):
-                t["_k"] = k
-        lst.sort(key=key)
-    return info, tin, tout
+    with open(m[0], encoding="utf-8") as f:
+        info = json.load(f)
+
+    def tensors(group):
+        values = info[group]
+        keys = [k for k in values if k.startswith("tensor_")]
+        return [values[f"tensor_{i}"] for i in range(len(keys))]
+
+    return info, tensors("in_tensors"), tensors("out_tensors")
 
 
 def _dhw(shape):
@@ -73,6 +72,7 @@ def unpack(y, t, shape):
     raise RuntimeError("unsupported dorder " + t["dorder"])
 
 
+DEVICE = {"a1000": "A1000B0", "c1200": "C1200"}
 class BsnnParts:
     """Load one vision or prefix part at a time. Share expert parts within one denoising loop."""
 
@@ -80,17 +80,21 @@ class BsnnParts:
         self.io = io
         self.dirs, self.m, self.tin, self.tout = {}, {}, {}, {}
         self.times, self.load_ms = {}, []
+        self.loads = 0
         self.verbose = verbose
         self.written = 0
         self.internal_sizes = {}
         for name in io:
             d = os.path.join(model_root, "smolvla-base-%s-%s" % (name.split("_", 1)[1], chip))
             meta, self.tin[name], self.tout[name] = read_meta(d)
+            if meta["device"] != DEVICE[chip] or not meta["comp_version"].startswith("8.4.2-"):
+                raise ValueError(f"Expected a BSTNNX 8.4.2 {DEVICE[chip]} model in {d}")
             self.internal_sizes[name] = meta["activation"]["size"]
             self.dirs[name] = d
 
     def begin(self):
         self.times, self.load_ms = {}, []
+        self.loads = 0
         self.written = 0
 
     def close(self):
@@ -110,6 +114,7 @@ class BsnnParts:
         if name not in self.m:
             t0 = time.perf_counter()
             self.m[name] = BSNNLite(self.dirs[name])
+            self.loads += 1
             self.load_ms.append(1e3 * (time.perf_counter() - t0))
 
     def run(self, name, feeds):
